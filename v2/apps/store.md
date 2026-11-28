@@ -26,21 +26,21 @@ configs: []
 ---
 
 ## 1. 一句目的
-全系統**唯一入口**：登入後見到自己有權限嘅 App 目錄，可自訂擺位／分類／隱藏；亦係發票同驗票嘅中樞。
+Scout World／APP STORE 是全系統**唯一入口與 App 目錄**：任何已批准的 World 帳戶都可開啟所有已上架 App，**不需逐 App Store 登記**；可自訂擺位／分類／隱藏。APP STORE 發票，子 App 驗票；App 內功能權限由所屬後端另外檢查。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
 |---|---|---|---|
-| 所有已登入用戶 | 每次開工 | 10 秒 | 2 次點擊內開到目標 App |
-| 領袖 | 集會前 | 30 秒 | 見到「我支部」全套，唔見其他支部 |
+| 所有已批准 World 帳戶 | 每次開工 | 10 秒 | 2 次點擊內開到任何已上架 App，不用逐 App 登記 |
+| 領袖 | 集會前 | 30 秒 | 開啟 App 後，只在有效旅團／支部 scope 使用 leader 功能 |
 | owner | 每週 | 2 分鐘 | 睇中央帳戶通知狀態、暫停 central App 入口 |
 | 未登入訪客 | 偶然 | 5 秒 | 只見到登入頁＋一句說明，**唔見目錄** |
 
 ## 3. 功能（M／O／X）
 | # | 功能 | M/O/X | 驗收一句 |
 |:--:|---|:--:|---|
-| 1 | 登入（用戶名＋密碼） | M | 錯 5 次鎖 15 分鐘，訊息唔透露帳戶存在 |
-| 2 | 目錄：按層／分類／搜尋 | M | 只列 `scopes` 允許嘅 App |
+| 1 | 登入（已批准 SCOUT ID／成人 Email＋密碼帳戶） | M | `pending` 拒絕；只有 `active` World 帳戶可登入 |
+| 2 | 目錄：按層／分類／搜尋 | M | 顯示所有已上架 App；不按個人 membership 篩掉 App |
 | 3 | 發票 `/api/ticket` | M | 60 秒有效、一次性、簽名 |
 | 4 | 自訂版面（擺位／分組／隱藏／置頂） | M | 存 `user_app_prefs`，換機登入照舊 |
 | 5 | 深層連結 `?app=<slug>` | M | 未登入 → 登入 → **回原目標**（唔係回首頁） |
@@ -48,27 +48,39 @@ configs: []
 | 7 | App 狀態顯示（`live`/`paused`/`retired`） | M | `paused` 唔准開，寫一句原因 |
 | 8 | 雙語切換 | O | 2.0 只做中／英 |
 | 9 | 分享／QR 產生 | X | **2.0 唔做**：你決定唔買網域 → 分享只可在站內複製深層連結（見 §13） |
+| 10 | World 角色名牌／個人資料卡 | M | active 帳戶互見角色名稱＋正式基本角色；額外白名單欄位只按本人 opt-in 顯示 |
+| 11 | 全 App 共用操作列 | M | 回報／意見、加入主畫面、讚好／收藏；投稿連往 `/contribute` 中心 |
+| 12 | 前端快速編輯 | M | copyright 入口後以 PIN 改白名單內的短文案／版面 fields，不改程式碼；不得讀寫帳戶、回報、投稿、互動姓名、管理權限或任意 HTML／JS |
 
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `apps:read` | 中央身份已登入用戶 | 睇個人化目錄（內容按中央 `scopes` 過濾） |
-| `apps:prefs:write` | 中央身份已登入用戶 | 只改自己 `user_app_prefs`；local accounts 不使用此表
-| `apps:policy:write` | owner | 改 central Apps 入口 `access_mode`、`apps.status`、`pilot_units`；local backend policy 不在此 scope |
+| `apps:read` | 所有有效 World 帳戶 | 看並開啟所有 `published`／`live` App；無逐 App 註冊表 |
+| `apps:prefs:write` | 所有有效 World 帳戶 | 只改自己 `user_app_prefs`；隱藏／收藏不改通行權 |
+| `profile:fields:write` | 所有有效 World 帳戶 | 只改本人角色名稱／額外公開欄位；不可改正式 role／membership |
+| `feedback:create` | 所有有效 World 帳戶 | 送回報／意見，帶入 App／版本／頁面上下文 |
+| `content:submit` | 所有有效 World 帳戶 | 投稿作品／網站／教材，先待審 |
+| `engagement:write` | 所有有效 World 帳戶 | 只對自己帳戶新增／撤回 like 或 favorite |
+| `apps:policy:write` | owner | 全域上架／暫停／退役 App；不能用此政策暗中建立逐人登記 |
 
-> 目錄過濾 = 票上 `scopes` ∩ `apps.scopes`，**唔可以靠前端隱藏**（隱藏≠無權限）。
+> 目錄只按「全域上架狀態」篩選，不按個人 role 過濾 App。除現有圖書館暫留舊 Supabase 外，2.0 Apps 共用 World Supabase project；領袖／ADMIN 功能和私人資料必須由後端按有效 role、unit membership 和資料權限授權。
 
 ## 5. 入口與路由
-- 中央個人化目錄：`/` 登入 → `/home`。Local App handoff：`/app/<slug>` 只提供非敏感轉駁，可唔登入中央帳戶直接轉去責任系統登入頁。
-- 路由：`/login`、`/home`、`/app/<slug>`（按 `identity_mode` 中轉）、`/admin/*`（PLAT-03）、`/api/ticket`、`/api/verify`
-- 分享／QR：**一律本站深層連結** `/app/<slug>`；唔准子站網址（SG9）。local 用戶經本站轉駁後，由本地後端登入；唔需要先開 PLAT-02 帳戶。
-- `central`：`/app/<slug>` 簽 `?t=<60 秒票>` → 子 App verify；`local`：不簽中央票，直接轉駁至已登記嘅本地登入入口。
+- World 入口：`/login`（已批准 SCOUT ID 或成人 Email）→ `/home`；成員申請 `/apply/member`（SCOUT ID＋名冊姓名），成人申請 `/apply/adult`（Email＋姓名＋自設密碼）；均先 `pending`，不可登入或取 App 票。核對姓名不等於角色名稱，永不進公開 profile。
+- 路由：`/login`、`/apply`、`/home`、`/people`（World 成員名錄）、`/settings/profile`（角色名稱及額外資料公開設定）、`/contribute`（投稿中心）、`/app/<slug>`、旅團 `/space/<unit-id>`、`/quick-edit?app=<slug>`（該 App 前端快速編輯 PIN 模式）、`/api/ticket`、`/api/verify`。
+- 所有已上架 App 都由 `/app/<slug>` 發同一身份系統的短效票，子 App 驗證後開自己的 session；不設 `local` 用戶免 World 身份或逐 App 登記例外。
+- 分享／QR：**一律本站深層連結** `/app/<slug>`；唔准子站網址（SG9）。旅團空間另由目標空間驗 active 狀態和 roster，不是 App Store per-user allowlist。
+- 每個 App copyright 附近的低調入口只進入該 App 的 `/quick-edit?app=<slug>` 前端快速編輯模式；它不連到真正的 `admin` 管理 App。
+- 快速編輯 PIN 只允許改該 App 預先核准的短文案／排版欄位；由後端驗證，有限速、變更記錄、版本快照及一鍵還原；不接觸帳戶／回報／投稿／互動姓名／權限／secrets，也不接受任意 HTML／JS／外部 URL。
+- 真正的 `admin` 管理 App／repo 獨立部署、不列 App Store；管理入口／網址另行提供，只用 World SSO＋owner／App／unit scopes。Vercel 上的 URL 即使不宣傳仍能被直接訪問，所以後端必須驗權。
+- 共用操作元件提供回報／意見、安裝指引、like/favorite；作品／網站／教材只連去 `/contribute` 中央投稿中心。
 
 ## 6. 資料
 | 項 | 內容 |
 |---|---|
 | 存放 | Supabase（現有 `apps` 表＋migrations 10 檔，含 `retired_apps`、`is_store_admin()`） |
-| 表 | 沿用 `apps`；**新增** `user_app_prefs(member_id, app_slug, visible, pinned, grp, sort)`、`app_requests`（回報） |
+| 表 | 沿用 `apps`；新增 `user_app_prefs`、`app_content_overrides(app_slug, field_key, value, version, updated_at, updated_by)`、`feedback_items`、`content_submissions`、`engagement_events` |
+| Quick-edit | 各 App spec 明列可改的 `field_key`；API 固定 app slug、拒絕任意 HTML／JS／CSS／URL；每次更新存版本與 restore point；互動／管理資料不經此 PIN API |
 | 容量 | 目錄 < 200 行；prefs 每人 < 200 行 |
 | 保留 | prefs 跟帳戶；`app_requests` 保留 180 日 |
 | 敏感度 | medium（有帳戶關聯，冇密碼明文） |
@@ -78,12 +90,12 @@ configs: []
 ## 7. 與其他系統接口
 | 對象 | 方向 | 內容 |
 |---|---|---|
-| `PLAT-02` 身份 | 互通 | 同一 Supabase schema；`/login` 由 `PLAT-02` 提供 |
-| `PLAT-03` ADMIN | 收 | `/admin/*` 掛喺同一 app（Path-based） |
+| `PLAT-02` 身份 | 互通 | 同一 Supabase schema；`/login`、World directory/profile API、本人角色名稱與額外欄位設定由 identity service 提供 |
+| `PLAT-03` ADMIN（獨立 `admin` repo） | 發／收 | 接收共用回報／投稿／互動管理 API；只由獨立管理部署登入；Store 不列出此 App |
 | `PLAT-04` 通告 | 收 | 通告深層連結指向 `/app/circulars?id=…` |
 | Central identity Apps | 發 | 60 秒票（`?t=`） |
 | Central identity Apps | 收 | `/api/verify` 驗票、`/api/health` 監控 |
-| `CEN-01`／`TRP-01` | 只做入口／目錄連結 | 深層連結轉去本地登入；用戶由各自後端驗證，STORE 不要求本地小帳戶先有 `PLAT-02` 帳戶，也不代管其帳戶 |
+| 所有 L1／L2 apps（含 `CEN-01`／`TRP-01`） | 入口與短票 | World 帳戶可開啟；旅團空間另驗啟用狀態＋roster；2.0 共用 World Supabase，按資料域／RLS／scope 隔離 |
 
 ## 8. 離線與 PWA
 - SW 策略：network-first（目錄要最新）；只 cache 殼同圖標
@@ -104,11 +116,23 @@ configs: []
 ## 11. 驗收（真機）
 - [ ] iPhone Safari 390px／Android Chrome 開得到、唔爆版
 - [ ] 未登入打 `/home` → 去中央登入，見唔到個人化目錄
-- [ ] 未登入打 local app handoff → 只跳去本地登入頁；不顯示個人資料，亦不要求先登入 PLAT-02
-- [ ] 登入後回原目標（`next` 生效）
-- [ ] 中央帳戶第二部機登入 → 第一部 ≤60 秒被踢；此限制不檢查 local app 帳戶
-- [ ] Central `paused` App 開唔到，有一句原因；local app 被 STORE 隱藏時不代表本地後端已停用
-- [ ] `pilot_units` 唔包自己 → 目錄見唔到（即使有 scope）
+- [ ] 未登入打任一 App 深層連結 → 去 World 登入；批准後回原目標（`next` 生效）
+- [ ] 任一有效 World 帳戶可開啟所有已上架 App；沒有逐 App Store 登記／membership 篩選
+- [ ] `/apply/member` 要 SCOUT ID＋姓名；`/apply/adult` 要 Email＋姓名＋密碼；兩類 pending 都不能取票／登入，批准後才可進 World
+- [ ] 申請核對姓名不出現在名牌、名錄或公開 profile API
+- [ ] 中央帳戶第二部機登入 → 第一部 ≤60 秒被踢
+- [ ] 任一 App `paused` → 所有人都不能由 World 開啟，並見清楚原因；恢復上架後適用全體 World 帳戶
+- [ ] 旅團空間未啟用或用戶不在該 roster → 拒絕進入；上架 App 目錄仍不因個人 membership 隱藏 App
+- [ ] active World 成員互見角色名稱＋正式基本角色；匿名訪客不可查名錄
+- [ ] `/settings/profile` 可改本人角色名稱及額外白名單欄位的 audience；額外欄位預設不公開
+- [ ] 使用者不可新增／提升正式角色；改角色名稱或額外資料 audience 不改變授權
+- [ ] 成員名錄／角色卡不回傳 Email、SCOUT ID、內部 scopes、聯絡資訊、私人紀錄或子女連結
+- [ ] copyright 入口只開該 App 前端快速編輯 PIN；可改白名單短文案／layout fields，可 rate-limit、audit、版本回滾
+- [ ] 快速編輯不能改程式邏輯或注入任意 HTML／JS／CSS／外部 URL，也不能讀寫帳戶、回報／投稿、互動姓名、roles 或 secrets
+- [ ] 獨立 `admin` 管理 App 不列 App Store；無 World SSO／個人 scope 時直接訪問／API 一律拒絕
+- [ ] 回報、讚好／收藏、投稿中心連結和安裝入口使用共用元件；每個 App 的回報均帶正確 slug／version
+- [ ] favorite 不公開收藏者名單；只有具相應 scope 的管理者可看核准範圍內的姓名；介面須告知用戶
+- [ ] 投稿保持 pending，審核通過前不公開
 - [ ] 加入主畫面 → 開 icon 仍要驗票（MG7）
 - [ ] 中英切換、圖標 9 檔（G11）、`© SCOUT SYSTEM`、雙版號、`noindex`
 - [ ] 用 member 帳戶直接打 Supabase REST 讀 `members` → **失敗**（RLS 生效）

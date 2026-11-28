@@ -7,14 +7,14 @@ layer: L0
 category: 平台
 status: planned
 version: v2.0.0
-repo: （新，寄生 website 的 /admin）
-url: （同 PLAT-01 同一主網域）/admin
+repo: admin（獨立管理 App repo；實際部署契約待核實）
+url: （admin repo 的內部管理部署；不列一般 App Store，正式 URL 待核實）
 gate: hard
 auth_required: true
 identity_mode: central
 backend_operator: platform
 session_policy: central_single_device
-scopes: [members:all:write, apps:policy:write]
+scopes: [world:accounts:approve, world:memberships:manage, apps:policy:write, feedback:manage, content:moderate, engagement:read]
 storage: supabase
 offline: false
 pwa: false
@@ -26,52 +26,63 @@ configs: []
 ---
 
 ## 1. 一句目的
-你唔開 Supabase dashboard 都管到中央身份日常：開戶、派角色、暫停中央 App、睇審計、追「未通知」名單。區系統 `CEN-01`、旅系統 `TRP-01` 的本地帳戶不由此處管理。
+你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
 |---|---|---|---|
-| owner（你） | 開學／加人 | 每次 2 分鐘 | 開戶 → 自動入「未通知」隊列 |
-| owner | 每週 | 5 分鐘 | 5 個數字睇完全站健康 |
-| 你（owner） | 開中央身份帳戶／批量開戶 | 3 分鐘 | 所有 `PLAT-02` 中央帳戶由你經 ADMIN 建立；CEN-01／TRP-01 小帳戶由區／旅自理 |
+| owner（你） | 每日／有申請 | 每次 1–2 分鐘 | 審批 Scout ID／成人 Email 申請，pending 申請才可轉 active |
+| owner | 每週 | 5 分鐘 | 睇 World 帳戶、旅團空間、App 和審計狀態 |
+| 獲授權旅團管理者 | 旅團啟用／名單變動 | 按需 | 維護所屬旅團 roster；不能越權管理其他旅團 |
 | 你 | 出事 | 30 秒 | 一 App 一開關，唔影響其他 |
 
 ## 3. 功能（M／O／X）
 | # | 功能 | M/O/X | 驗收一句 |
 |:--:|---|:--:|---|
-| 1 | 開中央身份帳戶（用戶名＋臨時密碼＋`must_change_pw`） | M | `PLAT-02` 帳戶開完即刻可登入 |
-| 2 | 批量開中央身份帳戶（貼 CSV） | M | 一次 ≤100 行，失敗逐行回報 |
-| 3 | 中央身份「未通知」清單 → 標「已通知」 | M | 你通知 PLAT-02 帳戶後，一撳打勾，有時間戳 |
-| 4 | 派／改中央身份角色（`memberships`） | M | 改完 ≤60 秒生效（下一張票）；不管理 CEN-01／TRP-01 local roles |
+| 1 | SCOUT ID＋名冊姓名申請核對／審批 | M | 核實一致並批准後才可登入；核對姓名不出現在公開角色資料 |
+| 2 | 成人 Email＋姓名＋密碼申請審批 | M | 先進 `pending`；管理員核對姓名／申請後批准，批准前登入／取票失敗 |
+| 3 | 申請隊列：批准／拒絕／原因／審計 | M | 帳戶 active approval 與 leader role grant 分開操作 |
+| 4 | 管理 unit membership／role | M | 只在 owner 或授權管理者的明確 scope 生效 |
 | 5 | 重設密碼／踢下線／封鎖／刪除 | M | 四樣都入 `gate_audit` |
-| 6 | Central App 入口開關（`apps.status`／`access_mode`／`pilot_units`） | M | 暫停中央目錄入口唔影響其他；唔代管 `CEN-01`／`TRP-01` 後端 |
-| 7 | 審計查詢（邊個幾時對邊個做乜） | M | 可按人／按 App 篩，匯出 CSV |
-| 8 | 健康睇板（登入失敗率、被踢次數、App 錯誤） | M | 5 個數字，紅／黃／綠 |
-| 9 | 回報箱（用戶按「打唔開」） | O | 可以標「已修」 |
-| 10 | 改中央身份密碼（任何角色） | M | 唔使經 owner；local system 密碼由各自後端管理 |
-| 11 | 自助註冊／邀請碼／email 通知 | X | 已否決；**唔准**有呢啲路由 |
-| 12 | 睇童軍個人資料全文 | X | 2.0 唔做（最小權限） |
+| 6 | 旅團 space 登記／啟用／停用與 roster | M | 進入需 space active＋用戶在該 space roster |
+| 7 | App 全域上架／暫停（`apps.status`／`access_mode`） | M | 已批准 World 帳戶可開全部已上架 App；不設逐人 `pilot_units` 登記 |
+| 8 | 審計查詢（邊個幾時對邊個做乜） | M | 可按人／按 App 篩，匯出 CSV |
+| 9 | 健康睇板（登入失敗率、被踢次數、App 錯誤） | M | 5 個數字，紅／黃／綠 |
+| 10 | 共用回報／意見收件箱 | M | 每筆標明 App、版本、回報人、狀態；只限授權管理者查看 |
+| 11 | 作品／網站／教材投稿審核 | M | pending → approved／rejected／needs-edit；未審不得公開 |
+| 12 | 讚好／收藏管理分析 | M | 按 App／內容查看核對姓名＋角色名稱；scope 限制＋audit，並向用戶告知 |
+| 13 | World 社交舉報／封鎖／公告管理 | O | 安全能力要有明確處理人、scope、審計及未成年人治理 |
+| 14 | 改密碼（任何有效 World 帳戶） | M | 不必由 owner 查看原密碼；只可重設／更改 |
+| 15 | 即時開通未審批申請／邀請碼直通 | X | 不可繞過 admin approval；pending 仍不能登入 |
+| 16 | 查看童軍個人資料全文／Scout Book 及進度總表 | X | 不做無差別全員查看；只授權明確管理工作所需的最少資料 |
 
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `members:all:write` | owner（你） | 中央 `PLAT-02` 帳戶生命週期操作；不含 CEN-01／TRP-01 本地小帳戶 |
-| `apps:policy:write` | owner | 中央 App 政策／入口開關；不控制 CEN-01／TRP-01 自管後端 |
-| `apps:read` | 所有已登入 | 但 `/admin/*` 除上述 scope 外一律 403 |
+| `world:accounts:approve` | owner（你） | 核對並批准／拒絕 SCOUT ID＋姓名申請與成人 Email＋姓名 pending 申請 |
+| `world:memberships:manage` | owner／明確授權的單位管理者 | 只管理獲授權旅團／支部 roster 與 role |
+| `apps:policy:write` | owner | 所有 App 的全域上架／暫停；不建立逐人登記 |
+| `feedback:manage` | owner／獲授權處理人 | 讀取及處理回報／意見；只能看處理所需身份資訊 |
+| `content:moderate` | owner／獲授權內容審核者 | 審核作品／網站／教材投稿；不可越出指定內容／單位 scope |
+| `engagement:read` | owner／明確授權分析者 | 查看讚好／收藏者姓名及 target；管理後台專用、查詢入 audit |
+| `apps:read` | 所有有效 World 帳戶 | 開所有已上架 App；但 `/admin/*` 須另有管理 scope |
 
-> 用戶已確認唔設通用區／旅兩級 admin。L0 ADMIN 只管理 `PLAT-02` 中央帳戶／平台政策；`CEN-01`／`TRP-01` 的上層管理帳戶由你提供，區／旅自行管理其下小帳戶及 session，唔由本 App 代管。CEN-03 業務登記後台亦按自身規格。跨支部資料按 `03-CATALOG` §6.2 雙方授權規則。
+> 管理員批准 World 登入，不代表自動授予所有旅團 leader role。旅團空間／roster 需登記和授權管理；ADMIN 只可按明確 scope 操作。私人進度、Scout Book 不作無差別全站瀏覽。
 
 ## 5. 入口與路由
-- 入口：`PLAT-01` 目錄裏「管理」一項（只對 owner 顯示）
-- 路由：`/admin`（睇板）、`/admin/members`、`/admin/members/new`、`/admin/roles`、`/admin/apps`、`/admin/audit`、`/admin/inbox`
-- 全部經 `PLAT-02` 驗票；**每個 API 都再驗一次 scope**（前端隱藏唔算）
+- `PLAT-03` 是獨立 `admin` repo／管理 App，不列一般 App Store；不是各 App copyright 的 PIN 編輯模式。管理部署 URL 尚待核實；可由 owner 私下保存管理連結。
+- `PLAT-03` 用於 World 審批、roster／role、回報、投稿審核、互動分析及 audit。所有入口經 Scout World 個人管理帳戶登入；**每個 API 都再驗一次 scope**，無權限一律 403。URL 不公開宣傳不代表可省略後端驗權。
+- 每個 user-facing App 的 copyright 快速編輯入口屬該 App 自己的 frontend editor，僅支援白名單小改動；PIN 不可進入或呼叫此管理 App 的 API。
+- 路由：`/admin`（睇板）、`/admin/requests`（申請審批）、`/admin/members`、`/admin/spaces`、`/admin/rosters`、`/admin/roles`、`/admin/apps`、`/admin/feedback`、`/admin/submissions`、`/admin/engagement`、`/admin/audit`、`/admin/inbox`
 
 ## 6. 資料
 | 項 | 內容 |
 |---|---|
-| 存放 | Supabase；呼叫 v1.1 已存在嘅 RPC |
-| RPC（已有） | `owner_create_member`、`owner_bulk_create`、`owner_reset_password`、`owner_kick`、`owner_block`、`owner_delete`、`purge_sessions`（只管理中央 identity tables） |
-| 表（要加） | `notify_log(member_id, notified_at, by, channel)`、`app_requests`（見 PLAT-01） |
+| 存放 | Supabase；新 schema／RLS／RPC 尚待根據 World account 模型設計 |
+| 審批紀錄 | `registration_requests` 保存 SCOUT ID／Email 與核對姓名（私有、高敏感）；密碼只存 hash，核對姓名不進公開 profile |
+| 互動資料（待 schema） | `feedback_items`、`content_submissions`、`engagement_events`（like/favorite；含 account、app、target、時間），使用 internal account id；授權後台解析為顯示姓名 |
+| RPC（待設計） | `approve_request`、`reject_request`、`manage_membership`、`register_space`、`moderate_submission`、`resolve_feedback`、`read_engagement`、`owner_reset_password` 等；每項 server-side scope check＋audit |
+| 保留／隱私 | 投稿、回報、互動紀錄的保留期未定；收藏者名單不對普通用戶公開，管理員查詢要有 scope／audit 並告知用戶 |
 | 容量 | 審計 < 10 萬行／年 |
 | 保留 | 審計永久；`notify_log` 永久 |
 | 敏感度 | **high**（名單、帳戶操作） |
@@ -79,11 +90,11 @@ configs: []
 ## 7. 與其他系統接口
 | 對象 | 方向 | 內容 |
 |---|---|---|
-| `PLAT-02` | 呼叫 | 全部 `owner_*` RPC |
-| `PLAT-01` | 被掛載 | `/admin/*` 同一 app |
+| `PLAT-02`／World identity | 呼叫 | World account/session API、申請審批、membership／space/roster 管理 RPC；每項 server-side scope check＋audit |
+| `PLAT-01` | 發入口／收 API | 各 App copyright 快速編輯器與共用回報／投稿／互動事件；PLAT-03 是獨立 admin repo，不同源管理部署 |
 | `PLAT-04` | 發 | 開新戶後提示「要唔要順便開 Push」 |
-| Central identity Apps | 收 | 讀 `apps.status`／`pilot_units` |
-| `CEN-01`／`TRP-01` | 只影響 STORE 入口／顯示 | 其自管後端的 access policy／shutdown 由區／旅系統管理者處理 |
+| 全部上架 Apps | 發／收 | 發 World 身份票；App 依 unit role／space roster 授權；不設逐人 `pilot_units` |
+| `CEN-01`／`TRP-01` | 收 World identity／scope | 維護共用 World Supabase 中授權的資料域；旅團空間須登記並管理 roster，並由 World session 驗證進入 |
 
 ## 8. 離線與 PWA
 - 不適用：管理台**唔准離線**（會做出「以為封鎖咗」嘅錯覺）。PWA `false`。
@@ -100,13 +111,19 @@ configs: []
 - 首屏 ≤ 150KB；唔用重型 UI 框架；表格分頁 50 行
 
 ## 11. 驗收（真機）
-- [ ] 由零開一個中央 `PLAT-02` leader 帳戶 → 對方即刻入到（你唔使開 dashboard）
-- [ ] 開完 → 「未通知」+1；打勾後有時間戳＋操作人
-- [ ] 批量貼 10 行 CSV → 10 個帳戶，重複名逐行報錯
-- [ ] 非 owner 帳戶打開戶 API → 403 且入審計；owner 才可建立帳戶
-- [ ] 暫停 `TOOL-060` → 其他 App 照行
+- [ ] SCOUT ID＋姓名提交後 pending；不匹配名冊或未批准時登入被拒；核實批准後才可進 World
+- [ ] 成人 Email＋姓名＋密碼申請 pending 時登入／取票被拒；核實批准後才可進 World
+- [ ] 核對姓名與 SCOUT ID／Email 不出現在角色名牌、名錄、公開 profile API 或社交內容
+- [ ] 批准 World 帳戶與授予 leader role 是兩次獨立的審批動作，audit 可追溯
+- [ ] roster 管理者只能改自己 scope；跨旅團／支部操作回 403 並寫審計
+- [ ] 未啟用的旅團 space 或非 roster 帳戶不能進入；正式上架 App 不需逐人登記
+- [ ] 暫停任一 App 只阻止該 App；其他 App 照行
 - [ ] 審計查到「邊個幾時踢咗邊個」
-- [ ] 冇任何「註冊」入口；`grep` 無 `signup`／`register` 路由
+- [ ] `admin` repo 的管理 URL 不在 App Store；只有具對應 scope 的 World 帳戶能進完整 ADMIN，直打 URL／API 同樣驗權
+- [ ] 任一 App copyright PIN 只可改該 App 白名單內的短文案／排版；不能呼叫 admin repo API 或讀個人資料
+- [ ] 回報、投稿、讚好／收藏可按 App／target 查詢；互動報表對授權角色同時顯示核對姓名＋角色名稱，普通用戶看不到收藏者名單
+- [ ] 未審投稿不出現在公開內容；退回／拒絕／下架均可追溯
+- [ ] 成人可提交 Email＋姓名＋密碼申請但必須維持 `pending`；任何 API／深層連結均不能繞過批准，未批准不能取 World 票
 - [ ] 390px 都操作得到（你要喺手機做）
 
 ## 12. 版號與遷移
@@ -118,8 +135,9 @@ configs: []
 | 回滾 | 舊 `admin.js` 保留 30 日 |
 
 ## 13. 未做／限制（誠實）
-- 未有通知功能（WhatsApp 發送要靠你人手；系統只記「已通知」）。**唔准**做 email／SMS（已否決 email）。
-- 「未通知」清單嘅定義要你確認：係「開戶未通知」定「改角色未通知」都要？（建議：兩樣都入）。
+- Email 帳戶申請已定為 Email＋密碼、pending 待批；Email 所有權在不使用 OTP／Magic Link 下如何核實仍未定。未定前不可把自填 Email 當已驗證身份。
+- WhatsApp／Email 是否發送批准結果或開通通知、由系統自動發或管理員人工聯絡，仍待定；不能把登入密碼寄到 URL／log。
+- roster 管理由 owner 還是各旅團授權管理者執行，及 space 登記審核流程仍待定。
 - 未做跨單位報表（你未要求）。
 
 ## 14. 變更紀錄
