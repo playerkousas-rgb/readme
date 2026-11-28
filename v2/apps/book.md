@@ -14,7 +14,7 @@ auth_required: true
 identity_mode: central
 backend_operator: platform
 session_policy: central_single_device
-scopes: [book:cubs:read, book:cubs:write, book:scout:read, book:scout:write, book:vs:read, book:vs:write, book:rover:read, book:rover:write]
+scopes: [book:unit:read, book:unit:write] # App capability only; backend enforces account + unit roster + role per record
 storage: supabase
 offline: true
 pwa: true
@@ -34,14 +34,14 @@ configs: [cubs, scout, vs, rover]
 | 支部領袖 | 集會後 | 5 分鐘 | 一次過記 20 人嘅考核，唔使開 3 個網頁 |
 | 童軍成員 | 考完章 | 1 分鐘 | 見到自己進度、知差幾多 |
 | 家長（member） | 偶爾 | 1 分鐘 | 只讀自己小朋友 |
-| 你（owner） | 換屆 | 30 分鐘 | 匯出全旅 CSV |
+| 獲授權旅團管理者 | 換屆 | 30 分鐘 | 只匯出明確獲授權範圍內的資料；平台 owner 身份本身不授予全旅紀錄存取 |
 | 小童軍 `gh` | — | — | **不適用**：小童軍冇 BOOK，只有支部 portal 嘅「年資記錄」頁（`00-OVERVIEW` §3） |
 
 ## 3. 功能（M／O／X）
 ### 3.1 共通功能
 | # | 功能 | M/O/X | 驗收一句 |
 |:--:|---|:--:|---|
-| 1 | 成員名單（自己支部） | M | 只見到自己支部；`scopes` 過濾 |
+| 1 | 成員名單（自己支部） | M | World 帳戶可開 App；資料後端按所選旅團 space active、roster 和角色回傳授權範圍 |
 | 2 | 逐人紀錄（分類＋項目＋日期＋簽核人） | M | 一次儲存 ≤2 秒；失敗有明確錯誤 |
 | 3 | 批量簽核（揀多人 × 一項） | M | 20 人一次過，逐人可撤 |
 | 4 | 個人檢視（成員睇自己） | M | 只讀，見唔到別人 |
@@ -65,14 +65,13 @@ configs: [cubs, scout, vs, rover]
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `book:<branch>:read` | 該支部 leader／member；owner／admin | 睇該支部紀錄 |
-| `book:<branch>:write` | 該支部 leader；owner | 寫／改／簽核 |
+| `book:unit:read` | App 功能 scope；實際可讀記錄須再滿足有效 World 帳戶、space active、roster 和該記錄 policy | 後端逐筆判斷 |
+| `book:unit:write` | 該單位有效 leader membership，且有此項目簽核權限 | 寫／改／簽核 |
 
-> `<branch>` ∈ `cubs|scout|vs|rover`。**唔准**用 `book:read` 呢種無支部嘅 scope。跨支部另由雙方同意嘅 grant 限定資料類別／接收支部；唔可以靠通用 `admin` scope 放行。
-> 成員只讀**自己**一列：呢個係**後端**判斷（`memberships` + 成員對應），唔係前端過濾。跨支部 grant 只開指定 data category，不會自動授予該支部整份 BOOK 或成員名單。
+> World 登入只可開 App，不代表可讀所有紀錄。成員只讀**自己**一列；領袖只讀／寫其有效 unit scope。平台 `owner`／通用 `admin` 不自動越過資料政策。跨支部另由雙方同意 grant 限定資料類別／接收支部；grant 不會自動授予整份 BOOK 或成員名單。
 
 ## 5. 入口與路由
-- 入口：APP STORE `?app=book`（預設去自己支部嘅 config）
+- 入口：Scout World／APP STORE `?app=book`；所有有效帳戶可開 App，但頁面資料依 account、space roster 和 role 授權（預設只載入可存取的 unit config）
 - 路由：`/`（自己支部名單）、`/m/<member>`（個人）、`/batch`（批量簽核）、`/export`
 - 分享／QR：**一律 APP STORE 深層連結** `?app=book`；唔准帶成員 ID 落 URL（私隱）
 - 票：`?t=` 60 秒 → verify → 自己 cookie（8 小時）
@@ -89,7 +88,7 @@ configs: [cubs, scout, vs, rover]
 ## 7. 與其他系統接口
 | 對象 | 方向 | 內容 |
 |---|---|---|
-| `PLAT-02` 身份 | 收 | 票（`sub`／`units`／`scopes`） |
+| `PLAT-02`／Scout World | 收 | World 身份票／session；身份票不等於 BOOK 資料授權，後端另查 space、roster、role |
 | `TRP-02` 支部 portal | 互相 | portal 顯示「BOOK 摘要」；BOOK 唔自己維護成員名單 |
 | `TRP-05` BADGE／進度 | 發 | 紀錄 BOOK 事實供進度判定，並參照已達成項目做徽章審核 |
 | `PLAT-03` ADMIN | 收 | 匯出／停用開關 |
@@ -103,7 +102,7 @@ configs: [cubs, scout, vs, rover]
 | 情況 | 行為 |
 |---|---|
 | 驗票失敗 | 回 APP STORE `/login?next=/app/book`（fail-closed） |
-| 讀政策失敗 | 用 `registered`（fail-closed） |
+| 讀 space／roster／role 政策失敗 | 拒絕讀寫私人紀錄（fail-closed） |
 | 寫入衝突（兩人同時改） | 顯示兩版差異，**唔准**靜默覆蓋 |
 | 離線寫入未同步就登出 | 明確警告「有 N 條未送出」 |
 | DB 掛 | 唯讀（用 cache），寫入停用 |
@@ -115,8 +114,9 @@ configs: [cubs, scout, vs, rover]
 每個 config（`cubs`／`scout`／`vs`／`rover`）都要做：
 - [ ] iPhone Safari 390px／Android Chrome：名單開得到、唔爆版
 - [ ] 未登入直打 `/book` → 去登入，**見唔到任何名字**
-- [ ] member 帳戶 → 只見到自己一列；用 URL 改 `<member>` → 403
-- [ ] 跨支部無 grant：cubs leader 讀 scout → 403 且入審計
+- [ ] 有效 World 帳戶可開 App；無 unit roster 的帳戶不能取得任何旅團私人紀錄
+- [ ] member roster 帳戶 → 只見到自己一列；用 URL 改 `<member>` → 403
+- [ ] 平台 owner／無 unit role 帳戶不能讀整旅；跨支部無 grant：cubs leader 讀 scout → 403 且入審計
 - [ ] 雙方同意 grant：只可讀 grant 指定資料類別／接收支部；撤回任一方同意後即 403
 - [ ] TRP-01 旅長／副旅長／管理員切換所屬旅支部：只可查看該支部允許範圍，不能跨旅
 - [ ] 第二部機登入 → 第一部 ≤60 秒被踢

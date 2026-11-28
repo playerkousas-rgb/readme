@@ -1,7 +1,7 @@
 # 64 — README 2.0 規劃：八層分類、你漏咗嘅十四項、權限模型
 
 > **2026-11-26 用戶定案**：「我打算重起整個計劃，要準備好 README 2.0；所有 App 會由 2.0 開始重建，所以要先做好 2.0 的規劃和分類。」並列出五項：① 中央 PORTAL 圈（區／服務平台／管理／訓練班／專章秘書）② 旅團 PORTAL 圈（旅／支部×5／進度×4／BOOK×4）③ 普通 App（領袖 vs 成員權限，登入時已記入）④ APP STORE 統一入口 ⑤ ADMIN 統一回報／意見；另問「有冇漏？」同「GEMINI 系統」。
-> **狀態：規劃文件，未動任何 App、未改根 README**（用戶要求：2.0 定案後才改 README）。
+> **狀態：早期規劃文件，未動任何 App、未改根 README。** 本文權限模型及帳戶／App 通行分析是 2026-11-26 草案；2026-11-28 最新身份、全 App 通行與旅團空間規則，以 [`v2/00-OVERVIEW`](../v2/00-OVERVIEW.md) §6、[`v2/01-DECISIONS`](../v2/01-DECISIONS.md) §14–17 為準，兩者不一致時以 v2 最新決定為真。
 > **配套**：91 個 public repo 嘅逐個分類對照 → [`readme-2.0-inventory.csv`](readme-2.0-inventory.csv)（用途欄係**推測**，`信心`欄標 H/M/L，L 要你確認）。
 > 相關：[docs/63](63-system-blueprint-six-parts.md)（六部分藍圖）· [docs/62](62-one-control-plane-for-all-apps.md)（政策控制面）· [docs/61](61-registration-gate-and-single-session.md)（後台開戶／1 部機）· [docs/50](50-app-store-whitelist-and-shutdown.md)（入口閘）
 

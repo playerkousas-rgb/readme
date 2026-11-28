@@ -110,6 +110,11 @@
 - **唔好做**：唔好為咗用 Astryx 而將單一 HTML app 改寫成 React；唔好因為 7 套 theme 靚而引入多一層依賴；唔好將 `@astryxdesign/lab`／`charts` 嘅 canary 包放入正式 app。
 - **狀態**：**未安裝、未實測、未改任何範本**；本節只係「知有呢個選項，同知道自己已經做對」。
 
+### 2.7 `google-labs-code/stitch-skills`（可選設計工作流）
+
+- [官方 repo](https://github.com/google-labs-code/stitch-skills)：Agent Skills 標準的 Stitch 設計／design-to-code 技能庫；可輔助設計探索與整理 `DESIGN.md`，不是網站 runtime dependency。
+- **判斷與限制**：值得列為一般設計資源候選；需 Stitch MCP／credentials，Repo 為 Apache-2.0，但不是 Google 官方支援產品。現階段未安裝、未實測、未併入起手包。技能選用、安全與適用情境見 [docs/45 §1](45-ui-skills-text-to-cad.md#1-ui-設計動效借方法唔搬成套)。
+
 ## 3. 新 Git 開工：設計決策 checklist（照做）
 
 | 步 | 做乜 | 產出 | 規則 |

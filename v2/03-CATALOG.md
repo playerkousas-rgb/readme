@@ -86,14 +86,14 @@
 |:--:|---|---|:--:|---|
 | `PLAT-01` | APP STORE 殼（唯一入口／目錄／搜尋／我的最愛／自訂版面） | `website` | 重建 | 一次上架＋用戶自訂 |
 | `PLAT-02` | 中央身份核心（開戶、登入、票、1 部機；只管 central apps） | — | **新增** | 寄生 `PLAT-01` 的 `/login`、`/api/ticket` |
-| `PLAT-03` | ADMIN（開戶、政策、回報、審計） | — | **新增** | 寄生 `PLAT-01` 的 `/admin` |
+| `PLAT-03` | ADMIN（World 審批、所有 App 共用後台、回報／投稿審核、互動分析、政策與審計） | `admin` repo（部署契約待核實） | **重建／整合** | 獨立、不列 Store 的管理 App；用個人 World SSO／scopes，與各 App 的 copyright 快速編輯器完全分開 |
 | `PLAT-04` | 通告中心（要登入）＋ Push | `scout-circulars` | 重建 | 訂閱要綁 `member_id`；通知 link 指 APP STORE |
 
 ### L1 中央生態（5 個系統；子模組唔另立門戶）
 
 | 編號 | 名稱 | 現時 | 動作 |
 |:--:|---|---|:--:|
-| `CEN-01` | 區系統（＋`CEN-01a` 區徽章；區方自管後端／帳戶） | `scout-district-portal`、`dbs3.0` | 重建前端；保留區自管後端及帳戶模式（`dbs` 退役） |
+| `CEN-01` | 區系統（＋`CEN-01a` 區徽章；區方管理所屬資料域） | `scout-district-portal`、`dbs3.0` | 重建並接 World identity；2.0 資料使用共用 World Supabase（`dbs` 退役） |
 | `CEN-02` | 服務平台（成員系統；公開使用） | `member-portal` | 重建；公開使用範圍不強制中央登入，後續 spec 明列例外／受保護頁面 |
 | `CEN-03` | 管理系統（本身有登記後台） | `scout-admin` | 重建；保留其業務登記流程，與 L0 身份開戶分開 |
 | `CEN-04` | 訓練班系統（＋`CEN-04a` 證書） | `course`、`CERT` | 重建 |
@@ -104,7 +104,7 @@
 
 | 編號 | 名稱 | 現時 | 動作 |
 |:--:|---|---|:--:|
-| `TRP-01` | 旅系統（含點名；旅方自管後端／下層帳戶） | `troop-portal`、`troop_portal`、`troop-attendance` | 重建前端；保留旅方自管後端與帳戶登記方式 |
+| `TRP-01` | 旅系統（含點名；旅方管理所屬資料域） | `troop-portal`、`troop_portal`、`troop-attendance` | 重建並接 World identity；2.0 資料使用共用 World Supabase |
 | `TRP-02` | 支部 portal（5 config：gh／cubs／scout／vs／rs） | 5 個 `*_portal` | 合併重建 |
 | `TRP-04` | 紀錄冊 BOOK（4 config） | 4 本 BOOK | 合併重建 |
 | `TRP-05` | BADGE／進度追蹤（4 config：cubs／scout／vs／rover） | 4 個 `*badge` | 合併重建；BADGE 即進度，唔另設 TRP-03 |
@@ -184,19 +184,20 @@
 - 小童軍 `gh` 仍然冇 BADGE／進度系統；年資徽章記錄留喺 `TRP-02` 支部 portal 內。
 - 開工前仍要對照 4 個 BADGE 舊 repo 嘅資料表、項目清單、進度規則；「功能等同」唔代表 schema 已相同。
 
-### 6.1 區／旅自管後端與帳戶（用戶已定原則）
+### 6.1 共用 World Supabase 與資料授權（用戶已定原則）
 
-- `CEN-01` 區系統、`TRP-01` 旅系統沿用現行「我提供前端，區／旅自行管理後端」模式；用戶確認現行運作良好、方便管理。
-- 你提供上層管理大帳戶；下層小帳戶及日常帳戶生命週期由區／旅自理。中央 `PLAT-03 ADMIN` 不代管這些小帳戶。APP STORE 只提供入口，local 小帳戶毋須先有 `PLAT-02` 帳戶；由深層連結轉去本地登入。
-- 兩個系統用 `identity_mode: local`、`backend_operator: district|troop`、`session_policy: local_multi_device`；**不受 `PLAT-02` 中央一部機規則限制**；同一帳戶可多裝置登入，不設「新機踢舊機」限制。session 到期／登出／撤銷仍由其負責單位管理。
-- 此決策係沿用運作模式，唔代表我已檢視現有程式、資料表或 Vercel/Git 設定；開工前要由現行系統負責人提供 API／登入／功能設定契約。
-- APP STORE 只能控制自己目錄內的顯示／跳轉；不能把 local app 的本地登入當成中央票，也不能用中央「關入口」替代後端停站。
-- 前端唔存後端 secret；所有個人資料及授權檢查由區／旅自管後端執行。
+- Scout World 2.0 使用新的 Supabase project；除現有圖書館外，所有 2.0 Apps 共用此資料庫。圖書館現時留在另一 Supabase account，短期不遷移。
+- 共用 project 不等於共用資料權限：按資料域設計 schema／table，所有敏感資料使用 RLS；每次讀寫仍逐項驗 World session、space roster、role、scope 和 resource ownership。
+- `CEN-01`／`TRP-01` 可由區／旅負責其資料域與日常管理，但不另建各自的 2.0 Supabase project 或 local identity；使用共用 World project 的明確資料域與授權。
+- 所有已上架 user-facing Apps 都接入 Scout World identity；有效 World 帳戶可開啟 App，不需逐 App 登記。旅團 space 另驗 space active＋該帳戶在所選 space roster 有效。
+- App 內 leader/admin 功能仍按明確的 unit membership、role、scope 授權；Email／能開 App 本身不授予管理權。Store 停止入口不能取代 App 後端授權。
+- `backend_operator: district|troop` 僅表示共用資料域的維護責任，不代表獨立 SQL project、local identity、local login 或免 World session。
+- 此決策不代表已檢視現行程式、資料表或 Vercel/Git 設定；開工前仍需盤點現有資料契約，並以 migration／RLS 測試驗證 World 身份接入。前端不存後端 secret。
 
 ### 6.2 跨支部資料授權（用戶已定原則）
 
 - 預設：每個支部只睇自己支部嘅 BADGE／BOOK／portal 資料。
-- 旅系統（旅長／副旅長／管理員）可按旅內職務，分別進入所屬旅各支部查看該支部資料；唔代表支部之間自動互通。
+- 旅系統（旅長／副旅長／管理員）只在明確授予的旅團 scope 內，並在該旅團 space active、角色有效時，按職務查看獲授權支部資料；唔代表支部之間自動互通或可讀所有私人內容。
 - 跨支部共享採**雙方同意**：資料提供支部先指定可共享嘅資料類別及接收支部；接收支部確認接受後，先開放指定範圍。任何一方撤回／拒絕，該授權不得生效或須停止。
 - 開工 spec 必須列明 grant 記錄（提供方、接收方、資料類別、狀態、有效期／撤回時間）及審計；後端每次讀取都要驗證，唔可以只靠前端隱藏。
 - **實作細節待各 App spec 定義**：由邊個代表支部批准／接受、授權到期政策、共享資料類別的最小粒度。
@@ -215,21 +216,21 @@
 | `layer`／`category` | L3／技能工具 | 分類、篩選 |
 | `icon` | `/icons/knot.svg` | 目錄卡 |
 | `desc_zh`／`desc_en` | 一句 | 目錄卡 |
-| `access_mode` | `entry-gate` | 中央 Apps 入口政策（[docs/62](../docs/62-one-control-plane-for-all-apps.md)）；local Apps 只控制入口可見性，不取代自管後端授權 |
-| `scopes` | `tool:knot:read` | 邊個見到 |
+| `access_mode` | `entry-gate` | 上架 App 入口政策（[docs/62](../docs/62-one-control-plane-for-all-apps.md)）；不取代 App 自己後端授權 |
+| `scopes` | `apps:read` | 目錄入口預設對所有有效 World 帳戶開放；敏感操作另按 App scope 驗權 |
 | `default_groups` | `["常用","訓練"]` | 預設分類 |
 | `default_visible` | `true` | 預設要唔要（用戶可改） |
-| `pilot_units` | `["cubs-21"]` | 灰度：先只見某單位 |
+| `pilot_units` | 空／移除 | 不用於逐人／逐旅團 App 登記；正式上架 App 對所有有效 World 帳戶開放 |
 | `status` | `live`／`paused`／`retired` | 停用／退役 |
-| `identity_mode` | `central`／`local` | 中央 PLAT-02 或責任系統自管登入；local launcher 可匿名轉駁但不顯示敏感資料 |
+| `identity_mode` | `central` | 所有 2.0 user-facing App 沿用 Scout World identity；不另設 local 登入模式 |
 | `backend_operator` | `platform`／`district`／`troop` | 後端責任方；用於系統交接 |
-| `session_policy` | `central_single_device`／`local_multi_device`／`none` | 中央一機；local 可多裝置，session 時限／撤銷由責任單位管理 |
+| `session_policy` | `central_single_device`／`none` | World 帳戶預設單一活躍 session；`none` 只適用經批准的純公開內容 |
 
 **預設版面規則**（新用戶一登入見到乜）：
-- `owner`：按 identity mode 管理；`admin`：只顯示該系統 scope 允許使用嘅 App。中央 owner 權限不會自動延伸至 local backend
-- `leader`：自己支部全套（portal／BADGE 進度／BOOK／集會）＋常用工具；跨支部只按雙方批准嘅授權
-- `member`：自己支部（只讀）＋工具
-- 一律**唔會**見到 `pilot_units` 唔包自己嘅 App
+- 所有有效 World 帳戶可看／開啟所有已上架 Apps；使用者可自訂擺位、分類與隱藏，顯示偏好不等於資料授權
+- `owner`／`admin` 只在明確 platform 或 unit scope 執行管理；中央身份不自動延伸成各 App 的 leader 權限
+- `leader`：按所屬旅團／支部 membership 使用該 scope 功能；跨支部資料仍按雙方批准授權
+- 一般成員能否查看所屬空間的私人內容，由該 App 的資料政策及 roster／role 決定；不可只因登入或社交權限推斷可讀 Scout Book／進度
 
 ---
 
@@ -238,7 +239,7 @@
 1. **分配編號**：喺本目錄攞下一個未用號（段位見 §2）；退役號唔重用。
 2. **寫 spec**：`v2/apps/<slug>.md` 用 [02-APP-SPEC](02-APP-SPEC.md) 模板，14 節填齊。
 3. **定 scope**：用 §4 對照表嘅寫法；新 scope 先入 `02-APP-SPEC` §4。
-4. **上架設定**：`apps` 表填齊 §7 欄位；先 `pilot_units` 只你自己。
+4. **上架設定**：`apps` 表填齊 §7 欄位；正式上架後不設逐人 `pilot_units` 門檻；若需封閉測試，另列臨時測試政策與退出日期。
 5. **驗收**：[02-APP-SPEC](02-APP-SPEC.md) §11 真機逐條 ＋ §5 自檢 10 條。
 
 ---
