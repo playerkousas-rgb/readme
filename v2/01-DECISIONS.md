@@ -361,4 +361,4 @@
 - 遊戲化元素（LV／經驗／心心／寵物／冒險日誌）只係導航與表達；權限、名牌私隱（§17–18）、正式 BOOK／BADGE 規則不變。
 - 唔引入 3D／遊戲引擎；像素美術用 sprite sheet＋輕量 DOM/CSS，守住 [02-APP-SPEC](02-APP-SPEC.md) §2.1 體積預算。
 - `PLAT-01` 殼＝遊戲大廳本體；道具店（APP STORE 目錄）係其中一個場景／建物，唔另立第二個入口。
-**跟進**：MVP 建物組合、CTA 文案、像素美術 style guide、場景註冊表放 `apps` 表定獨立 `scenes` 表（見 [06-WORLD-UI](06-WORLD-UI.md) §8）。
+**跟進**：~~MVP 建物組合、CTA 文案、像素美術 style guide、場景註冊表放 `apps` 表定獨立 `scenes` 表~~ → **2026-12-04 已拍板**（詳見 [06-WORLD-UI](06-WORLD-UI.md) §8）：MVP 首版 7 卡；**手機為主要控制——點開建物卡即進入**（文案「進入」／「ENTER」，棄「TAP TO FLY」）；場景註冊用**獨立 `scenes` 表**；像素美術 brief 照 §8。LV／心心暫時未肯定（維持預設關，之後先定）。

@@ -24,7 +24,7 @@
 |---|---|---|
 | 像素風手機遊戲大廳 | ✅ 2D 像素風、手機優先 | 具體色調／字體／美術 draw 法另定 style guide |
 | Town Square 建物卡（TAVERN／GUILD HALL／MISSION HALL／TRIAL TOWER／MY ROOM） | ✅ 場景＝建物卡，點擊進入 | 建物數量／組合按 MVP（§8） |
-| 「TAP TO FLY」按鈕 | ✅ 一撳即達場景嘅交互 | 正式 CTA 文案雙語再定 |
+| 「TAP TO FLY」按鈕 | ✅ 一撳即達場景嘅交互 | CTA 已定（§8）：「進入」／「ENTER」；點開建物卡即進入 |
 | 頂部角色名牌＋LV.12＋心心 3/3 | ✅ 遊戲化裝飾＋名牌 | LV／經驗／體力機制要唔要喺 MVP 出現（§5、§8） |
 | 側邊在線好友（LEXI／KAI／MIRA＋online） | ✅ 在線狀態可見 | 顯示粒度按 §17–18 私隱規則 |
 | 底部導航（Home／Guild／Tavern／Missions／My Room） | ✅ 底部固定導航 | 快捷鍵組合按 MVP |
@@ -96,7 +96,7 @@ World 點知有咩場景？每個場景要喺註冊表登記。放 `apps` 表加
 | `auth_required` | `true` | 要唔要先登入 |
 | `status` | `live`／`paused`／`hidden` | 管理員可暫停單一場景 |
 | `sort`／`group` | 0／`town` | 預設擺位；用戶 `user_app_prefs` 可改自己嗰份 |
-| `cta_zh`／`cta_en` | 進入／TAP TO FLY | 建物卡 CTA 文案 |
+| `cta_zh`／`cta_en` | 進入／ENTER | 建物卡 CTA 文案 |
 
 - 返回位置固定＝Town Square；深層連結 `?next=` 可指定返去邊張建物卡。
 - 場景註冊只管「入口可見／可達」；入面功能權限照舊由各 App 後端按 role／scope 驗（入口唔係授權）。
@@ -112,16 +112,18 @@ World 點知有咩場景？每個場景要喺註冊表登記。放 `apps` 表加
 
 ---
 
-## 8. 初稿建議（2026-12-04 起草；⚠️ 全部**待你拍板**，未算定案）
+## 8. 拍板紀錄（2026-12-04）
 
-| # | 項 | 初稿建議 | 狀態 |
-|:--:|---|---|---|
-| 1 | **MVP 建物組合** | 首版 **7 卡**：附圖 5 個（酒館／公會／任務大廳／試煉之塔／我的部屋）＋**道具店**＋**圖書館**（功能必需）；競技場／小隊動物／冒險日誌二期先開卡（二期前大廳唔顯示灰卡） | 待拍板 |
-| 2 | **CTA 文案** | 正式用「進入」／「ENTER」；「TAP TO FLY」保留做遊戲化文案（可切換模式）——兩案等你揀邊個做主 | 待拍板 |
-| 3 | **LV／經驗／心心** | MVP 只出**名牌＋在線狀態**；LV／心心做 UI 位但預設關；數值機制留二期（[01-DECISIONS](01-DECISIONS.md) §23） | 待拍板 |
-| 4 | **場景註冊表** | 建議**獨立 `scenes` 表**（欄位照 §6），同 `apps` 表分開；M1 開工時一齊 migration | 待拍板 |
-| 5 | **像素美術 brief** | 木系大地色板；16px tile；建物 sprite 命名 `bldg_<scene_slug>`；像素字＋系統字 fallback；圖全部 WebP／AVIF＋sprite sheet；≥44px 觸控；`prefers-reduced-motion` 可關動畫 | 待拍板 |
+| # | 項 | 決定 | 狀態 |
+|:--:|---|---|:--:|
+| 1 | **MVP 建物組合** | 首版 **7 卡**：附圖 5 個（酒館／公會／任務大廳／試煉之塔／我的部屋）＋**道具店**＋**圖書館**；競技場／小隊動物／冒險日誌二期先開卡（二期前大廳唔顯示灰卡） | ✅ |
+| 2 | **CTA／進入方式** | **手機為主要控制**：點開建物卡即進入（唔使額外確認）；文案「進入」／「ENTER」；「TAP TO FLY」唔用 | ✅ |
+| 3 | **LV／經驗／心心** | **暫時未肯定**——MVP 維持只出名牌＋在線狀態；LV／心心 UI 位預設關，之後先定 | ⏳ |
+| 4 | **場景註冊表** | **獨立 `scenes` 表**（欄位照 §6），同 `apps` 表分開；M1 開工時一齊 migration | ✅ |
+| 5 | **像素美術 brief** | 照初稿：木系大地色板；16px tile；`bldg_<scene_slug>`；像素字＋系統字 fallback；WebP／AVIF＋sprite sheet；≥44px 觸控；`prefers-reduced-motion` 可關動畫 | ✅ |
 | 6 | **遊戲底座＝乜** | ＝ M1a（帳戶／票／session）＋M1b（shell／名牌／快速編輯／Presence spike）＋本檔 §2 五件＋[07-DATA-CONTRACT](07-DATA-CONTRACT.md) schema＋`scenes` 表；施工順序見 [04-BUILD-ORDER](04-BUILD-ORDER.md) M1 | 對應表 |
+
+> 規劃階段記錄（同步 [01-DECISIONS](01-DECISIONS.md) §24）；粒度保持規劃級，細節留到開工 spec。
 
 ---
 
