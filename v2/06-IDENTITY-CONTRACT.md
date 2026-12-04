@@ -144,7 +144,7 @@
 | Enum | 值 |
 |---|---|
 | `world_accounts.account_status` | `pending`｜`active`｜`blocked`｜`rejected` |
-| `memberships.role` | `owner`｜`admin`｜`leader`｜`member`｜`parent`｜`temp_guest` |
+| `memberships.role` | `owner`（＝GM＝超管，用戶 **SHEEP** 本人——[01-DECISIONS](01-DECISIONS.md) §22）｜`admin`｜`leader`｜`member`｜`parent`｜`temp_guest` |
 | `memberships.status` | `active`｜`expired`｜`revoked` |
 | `registration_requests.status` | `pending`｜`approved`｜`rejected` |
 | `apps.status` | `planned`｜`building`｜`pilot`｜`live`｜`paused`｜`retired` |

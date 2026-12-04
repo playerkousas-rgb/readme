@@ -318,6 +318,7 @@
 - UI、名冊及一般 API 不顯示／列出超管帳號；不在頁首放 `SUPER ADMIN`、帳號或 `PW`。若需管理入口，使用既有的 World SSO＋scope；隱藏 break-glass key 僅按 [docs/04-settings-super](../docs/04-settings-super.md) 的 server-side、限速、單次授權及 audit 規則，不能成為繞過 RLS 的常規後門。
 - 所有管理操作仍按 least privilege、逐次驗權及 audit；不因指定 owner 帳戶而把密碼硬編碼到每個 App。
 - 上線前驗收：production／testing 均以私下建立的測試 owner identity 測試；掃描 repo、前端 bundle、頁首及 API response，確認無帳號／密碼／PIN／key 洩漏；測試用憑證只在測試環境使用並按流程輪替。
+- **2026-12-04 用戶確認**：全系統一個終極管理角色——**管理員＝GM＝超管＝owner＝SHEEP（用戶本人）**。內部帳號標籤由 `creator` 更新為 **SHEEP**（同一個人／帳戶）；「GM」係遊戲內職銜稱謂。SHEEP 標籤照以上保密規則（唔入 UI／頁首／前端 bundle／Git）；權限照舊 `owner` scope＋後端逐次驗，唔因 SHEEP 而有任何硬編碼特權。遊戲內各 GM 面板（[06-WORLD-UI](06-WORLD-UI.md) §4）都係呢同一個 owner 身份操作。
 
 ---
 
