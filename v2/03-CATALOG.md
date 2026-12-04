@@ -96,7 +96,7 @@
 |:--:|---|---|:--:|
 | `CEN-01` | 區系統（＋`CEN-01a` 區徽章；區方管理所屬資料域） | `scout-district-portal`、`dbs3.0` | 重建並接 World identity；2.0 資料使用共用 World Supabase（`dbs` 退役） |
 | `CEN-02` | 服務平台（成員系統；公開使用） | `member-portal` | 重建；公開使用範圍不強制中央登入，後續 spec 明列例外／受保護頁面 |
-| `CEN-03` | 管理系統（本身有登記後台） | `scout-admin` | 重建；保留其業務登記流程，與 L0 身份開戶分開 |
+| `CEN-03` | 管理系統（業務登記；本身有登記後台） | `scout-admin` | 重建；**2026-12-04 拍板保留**（同 PLAT-03 拆兩個 App）：業務登記流程（開旅團 account／貼 API KEY／URL 之類配置、工具 App 回報）留喺呢度，與 L0 身份開戶分開 |
 | `CEN-04` | 訓練班系統（＋`CEN-04a` 證書） | `course`、`CERT` | 重建 |
 | `CEN-05` | 專章秘書系統 | `BadgeHouse` | 重建（**待你確認**） |
 | `CEN-06` | 徽章／專章內容平台？ | `scoutapp`（Flask） | **待確認**（可能併入 CEN-05 或 L4） |
@@ -164,7 +164,7 @@
 | `ceremony` | TOOL-065 | 典禮流程 | 仲要嗎？ |
 | `makemovie` | TOOL-076 | 影片製作 | 仲要嗎？ |
 | `scoutapp` | CEN-06 | 徽章內容平台 | 併入 `CEN-05` 定獨立？ |
-| `scout-admin` | CEN-03 | 管理系統（登記＋回報） | **2026-12-04 答**：「ADMIN」就係指呢個 repo（REPO ADMIN，原本做登記＋回報）；功能整合入遊戲。同 `PLAT-03` **同一來源 repo**——2.0 拆一個 App（PLAT-03 吸收）定兩個（CEN-03 保留業務登記）**待用戶拍板** |
+| `scout-admin` | CEN-03 | 管理系統（業務登記） | **2026-12-04 答**：「ADMIN」＝呢個 repo（REPO ADMIN，原本做登記＋回報）；同 `PLAT-03` 同一來源 repo，2.0 拆**兩個 App**（用戶拍板）——`PLAT-03`＝世界管理（審批／審核／GM）；`CEN-03`＝**業務登記**（保留；例：開旅團 account 要貼 API KEY／URL、工具 App 回報——塞入 PLAT-03 好難處理） |
 | `BadgeHouse` | CEN-05 | 專章秘書 | 係咪就係「專章秘書系統」？ |
 | `course`／`CERT` | CEN-04/04a | 訓練班＋證書 | 證書併入訓練班 OK？ |
 | `answer` | INFRA-04 | ？ | 做乜？ |
