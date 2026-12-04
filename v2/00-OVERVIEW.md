@@ -1,6 +1,7 @@
 # v2.0 — 總綱（八層、四個平台部件、一次上架）
 
 > **最新身份／通行決定**：成員提交 SCOUT ID＋名冊姓名、成人領袖／家長提交 Email＋姓名＋密碼，均待管理員核實批准後才可登入；有效 World 帳戶可用所有 App，不逐 App 登記。旅團空間另驗啟用狀態＋roster。遊戲角色名牌與核對姓名分離；App 內權限仍按有效 membership／role 控制。詳見 [01-DECISIONS §14–18](01-DECISIONS.md)。
+> **最新世界介面決定（2026-12-04）**：**唔做 3D 世界**；World 用戶介面用 **2D 像素風遊戲大廳**（Town Square 建物卡，點擊進入；在線好友＋底部導航）。見 [01-DECISIONS §24](01-DECISIONS.md)＋[06-WORLD-UI](06-WORLD-UI.md)。
 > **2026-11-26 基礎決定仍適用**：2.0 由 0 開始重建；舊 App 逐一叫 Agent 重做；**準備好 2.0 才一次過全部上架**，用戶可以自訂 APP STORE 版面。Scout World 2.0 使用新的 Supabase account，設 production 與 testing 兩個 project；除現有圖書館外，2.0 Apps 共用 production project，按 schema／table、RLS 和 scope 隔離。現有圖書館暫留在另一 Supabase account，不列入短期搬遷。
 > 本資料夾係 **2.0 規格包**（唔係 1.0 文件）。根 README **暫時唔改**；2.0 定稿後才寫 `README-2.0.md`。
 > 決策紀錄：[01-DECISIONS](01-DECISIONS.md) · 每個 App 嘅規劃格式：[02-APP-SPEC](02-APP-SPEC.md) · 分類目錄：[03-CATALOG](03-CATALOG.md) · 重建次序：[04-BUILD-ORDER](04-BUILD-ORDER.md)
@@ -9,7 +10,7 @@
 
 ## 0. 一句定位
 
-> **Scout World 2.0 是一個像遊戲世界般可探索的童軍元宇宙：成員進入不同場景使用相應功能；重點是場景化入口與服務，不是把 Scout World 做成一款要玩的遊戲。APP STORE、中央身份和共用資料底座都服務於這個世界，而不是產品本身。**
+> **Scout World 2.0 的介面是一個 2D 像素風遊戲世界：成員登入後身處遊戲大廳（Town Square），場景＝建物卡（酒館、公會、任務大廳、試煉之塔、我的部屋…），點擊建物即進入該場景使用相應功能；重點是場景化入口與服務，不是把 Scout World 做成一款要玩的遊戲，也不做 3D 世界／角色走動漫遊。APP STORE、中央身份和共用資料底座都服務於這個世界，而不是產品本身。介面定案見 [06-WORLD-UI](06-WORLD-UI.md)。**
 
 - **一個入口**：Scout World／APP STORE；登入後可開所有上架 App，不逐 App 登記。
 - **中央身份**：Scout ID 帳戶或成人 Email 帳戶都要管理員批准才可登入。旅團空間另檢查該空間啟用狀態及使用者 roster；App 內高權限功能再按角色授權。

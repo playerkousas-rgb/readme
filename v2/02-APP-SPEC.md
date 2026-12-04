@@ -143,7 +143,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 ### 2.1 全 App 共用的體驗原則（每份 spec 預設適用）
 
 **一致**
-- 所有 App 共用 Scout World shell、design tokens、字體／色彩／間距、頂部身份名牌、導航、按鈕／表單／對話框及 loading／empty／error 元件；App 不自行發明第二套基礎 UI。
+- 所有 App 共用 Scout World shell、design tokens、字體／色彩／間距、頂部身份名牌、導航、按鈕／表單／對話框及 loading／empty／error 元件；App 不自行發明第二套基礎 UI。（World 大廳介面定案見 [06-WORLD-UI](06-WORLD-UI.md)：2D 像素遊戲大廳，唔做 3D。）
 - 功能與資料樣式可按 App 需求變化，但相同操作必須有相同位置、名稱和回饋；共用元件維護一份，修正可一致套用。
 
 **輕量／易讀**

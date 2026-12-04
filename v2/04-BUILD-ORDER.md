@@ -58,7 +58,7 @@
 **範圍**：`PLAT-01` 殼 + `PLAT-02` 身份核心。
 
 **做乜**
-1. 先定並實作共用 UI system：Scout World shell／design tokens／共用元件（導航、按鈕、表單、角色名牌、loading／empty／error）；Apps 引用同一套，不各自複製造一套。
+1. 先定並實作共用 UI system：Scout World shell／design tokens／共用元件（導航、按鈕、表單、角色名牌、loading／empty／error）；Apps 引用同一套，不各自複製造一套。World 大廳介面定案見 [06-WORLD-UI](06-WORLD-UI.md)（像素遊戲大廳、場景註冊契約；唔做 3D）。
 2. 建 World account／identity／registration request／memberships／sessions／audit schema（現有 `templates/supabase/member_gate_v1.1.sql` 是舊版範本，**未實測且不可直接代表新模型**）；用中央 World owner identity，所有後端 Apps 共用 World SSO／scope，不設重複 App-local 超管帳密。
 3. owner 身份對應／bootstrap selector 與 break-glass key 由 owner 在 central World service 的 server-side Vercel Environment Variables 設定；毋須手動改 SQL。帳號識別／密碼／PIN／key 不得寫入 Git、頁首、程式註解、README、URL、前端 bundle 或 API response；不在聊天收集密碼。
 4. 做管理權負向測試：普通用戶看不到超管帳號／入口；缺 session 或 scope 的直接 API 請求拒絕；owner action 有 audit；break-glass 僅按 docs/04-settings-super 設計且不可繞過 RLS。

@@ -14,8 +14,9 @@
 | 3 | [`02-APP-SPEC.md`](02-APP-SPEC.md)＋[`apps/<slug>.md`](apps/) | 開工前 | 14 節模板、scope 對照、驗收清單 |
 
 補充（有需要才讀）：
-- [`01-DECISIONS.md`](01-DECISIONS.md)：13 條初始定案＋2026-11-28 身份／全 App 通行／旅團 roster／社交修訂；舊決策由最新明確修訂覆蓋。
+- [`01-DECISIONS.md`](01-DECISIONS.md)：初始定案＋2026-11-28 身份／全 App 通行／旅團 roster／社交修訂＋2026-12-04 世界介面修訂（§24）；舊決策由最新明確修訂覆蓋。
 - [`04-BUILD-ORDER.md`](04-BUILD-ORDER.md)：M0–M8 施工順序、每步驗收、上架 runbook。
+- [`06-WORLD-UI.md`](06-WORLD-UI.md)：**世界介面定案**（像素遊戲大廳、場景↔建物對照、場景註冊契約、遊戲化邊界）；做 `PLAT-01`／任何場景前必讀。
 - [`05-ROLE-AUDIT.md`](05-ROLE-AUDIT.md)：按用戶、程序員、遊戲策劃、美術、童軍治理等視角做的作者側多角色預審；**不是正式金魚審**。
 - [`../docs/readme-2.0-inventory.csv`](../docs/readme-2.0-inventory.csv)：91 個 repo 逐個對照（可篩）。
 
@@ -25,7 +26,7 @@
 
 | 里程碑 | 狀態 | 下一步 |
 |:--:|---|---|
-| **M0 真理倉 2.0 共用基礎** | 🟡 更新中：核心規則、repo 去留、共用契約 | 定清 World 身份／跨 App 接入、場景入口、共享資料與權限、共用 UI／互動和營運規則；盤點舊真理倉內容搬遷。個別 App 功能 spec 留到該 App 開工前完成 |
+| **M0 真理倉 2.0 共用基礎** | 🟡 更新中：核心規則、repo 去留、共用契約 | ✅ 世界介面已定案（像素遊戲大廳，[06-WORLD-UI](06-WORLD-UI.md)；MVP 場景次序待定）；定清 World 身份／跨 App 接入、共享資料與權限、共用 UI／互動和營運規則；盤點舊真理倉內容搬遷。個別 App 功能 spec 留到該 App 開工前完成 |
 | M1 身份 | ⬜ | 下一步：按 `04-BUILD-ORDER` 開工 |
 | M2 ADMIN | ⬜ | 卡 M1 |
 | M3 通告 | ⬜ | 卡 M1 |
