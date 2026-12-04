@@ -79,6 +79,8 @@
 
 **深層連結統一格式（A4 拍板）**：`?app=<slug>`＋可選 `&next=<path>`。全系統只有呢一種；slug 用 [03-CATALOG](03-CATALOG.md) 登記名。PLAT-04 通告 slug＝**`circulars`**（「圖書館」只係顯示名），通知 link＝`?app=circulars&next=/notice/<id>`。唔准 `/app/<slug>`、唔准 `?app=…&id=…` 混寫。
 
+**iframe 面板模式（2026-12-04，[01-DECISIONS](01-DECISIONS.md) §25）**：大廳開面板時，`src` 直接帶新發 `#t=` 票；面板 App 驗票後用 **in-memory token** 打 API（唔依賴 cookie——iOS Safari 封第三方 cookie）；有效期至面板關閉／登出。M1 spike 驗證；詳見 [06-WORLD-UI](06-WORLD-UI.md) §4。
+
 ---
 
 ## 5. 權限判定（唯一規則；A2 拍板）

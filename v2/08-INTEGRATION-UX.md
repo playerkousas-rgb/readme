@@ -83,6 +83,7 @@
 ## 7. 外部內容／嵌入安全規則
 
 - 外站一律**開新窗**＋標示「外部網站」；唔 iframe 外站。
+- **我方 World App 可以 iframe 面板式嵌入**（2026-12-04 拍板；信任邊界內）：常用 App（BOOK、BADGE HOUSE 等）喺大廳開遊戲面板；面板 App 嘅 `frame-ancestors` 只准大廳 origin；iframe 內唔依賴第三方 cookie——大廳即場發票入 `src`、in-memory token（[06-WORLD-UI](06-WORLD-UI.md) §4）；開唔到就全屏／開新頁 fallback。
 - C 類內容照 [00-OVERVIEW](00-OVERVIEW.md) §5：加「登入先見」門面都唔算保護；要保護＝重寫做 A。
 - 外部 URL 要入白名單設定（快速編輯都唔准貼未檢查 URL）。
 
@@ -103,3 +104,4 @@
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-12-04 | 契約 v1 | 初稿：三種接入模式、統一用戶旅程、對接矩陣、方便用戶八原則、通知／嵌入規則、接入 5 步 |
+| 2026-12-04 | 契約 v1.1 | §7 補「我方 World App 可 iframe 面板式嵌入」（常用 App 遊戲面板；外站照禁）；對應 [01-DECISIONS](01-DECISIONS.md) §25 |

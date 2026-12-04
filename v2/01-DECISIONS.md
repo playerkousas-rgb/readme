@@ -362,3 +362,17 @@
 - 唔引入 3D／遊戲引擎；像素美術用 sprite sheet＋輕量 DOM/CSS，守住 [02-APP-SPEC](02-APP-SPEC.md) §2.1 體積預算。
 - `PLAT-01` 殼＝遊戲大廳本體；道具店（APP STORE 目錄）係其中一個場景／建物，唔另立第二個入口。
 **跟進**：~~MVP 建物組合、CTA 文案、像素美術 style guide、場景註冊表放 `apps` 表定獨立 `scenes` 表~~ → **2026-12-04 已拍板**（詳見 [06-WORLD-UI](06-WORLD-UI.md) §8）：MVP 首版 7 卡；**手機為主要控制——點開建物卡即進入**（文案「進入」／「ENTER」，棄「TAP TO FLY」）；場景註冊用**獨立 `scenes` 表**；像素美術 brief 照 §8。LV／心心暫時未肯定（維持預設關，之後先定）。
+
+---
+
+## 25. 成員入口打包：1 個 PWA＋iframe 面板式嵌入（2026-12-04 最新修訂）
+
+**你講**：成員用 1 個 APP 加入主畫面就用到所有功能，像遊戲般登陸；盡量用 iframe 形式——BOOK 等成員常用嘅嘢似遊戲打開自己面版先有趣；BADGE HOUSE 也是我的家；只有工具可以去其他地方，冇太大所謂。
+**解讀**：World 遊戲殼係**唯一 PWA**（成員只加 1 次主畫面）。開啟方式三種：①**面板式（iframe）**——成員常用 App（BOOK、BADGE HOUSE 等個人面版類）喺大廳以**遊戲面板**（iframe 浮窗）打開，似遊戲「打開自己面版」；②**場景式**——建物卡點擊入場景／App 頁；③**外連**——工具類開新窗，唔強求嵌入。「BADGE HOUSE＝我的家」（我的部屋）。登陸做**遊戲式**：title screen → 一撳開始 → 自動登入 → 大廳。
+**影響**：
+- 每個 App 保持獨立 repo／部署（部署單位唔變）；「1 個 APP」由大廳 iframe 面板達成，唔使 subpath／monolith。
+- 我方 World App 信任邊界內**可以 iframe**（`frame-ancestors` 只准大廳 origin）；**外站一律唔 iframe**（[08-INTEGRATION-UX](08-INTEGRATION-UX.md) §7 照舊）。
+- iframe 跨 origin 唔食第三方 cookie（iOS Safari 限制）：面板每次由大廳即場發票（`#t=`）入 `src`，面板內用 in-memory token 打 API；**M1 spike 驗證**。
+- iframe 面板開唔到（瀏覽器封）→ 全屏／開新頁 fallback，功能唔可以因此用唔到。
+- 介面細則只寫 [06-WORLD-UI](06-WORLD-UI.md) §4／§8（本節只記決定）。
+**跟進**：M1 做 iframe 票 flow spike（同 Presence spike 一並）；`scenes` 表建議加 `open_mode`（panel／scene／external）欄，M1 開工時定。
