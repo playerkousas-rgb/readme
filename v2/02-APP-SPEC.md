@@ -209,18 +209,20 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 | 投稿 | `content:submit` / `content:moderate` | 提交作品／網站／教材；授權管理者審核 |
 | 互動 | `engagement:write` / `engagement:read` | 自己按讚／收藏；授權管理者查看互動與身份 |
 | 後台 | app-specific admin scope | 管理指定 App；不得由隱藏入口或通用登入自動授權 |
-| BOOK | `book:<branch>:read` / `write` | 睇／寫自己支部紀錄冊 |
-| BADGE／進度 | `badge:<branch>:read` / `write` | 睇／寫 BADGE 及進度（同一功能，不另設 progress scope） |
-| 集會 | `meeting:<branch>:read` / `write` | 睇／寫集會 |
+| BOOK | `book:<branch>:read`／`book:<branch>:write` | 睇／寫自己支部紀錄冊 |
+| BADGE／進度 | `badge:<branch>:read`／`badge:<branch>:write` | 睇／寫 BADGE 及進度（同一功能，不另設 progress scope） |
+| 集會 | `meeting:<branch>:read`／`meeting:<branch>:write` | 睇／寫集會 |
 | 點名 | `attendance:<branch>:write` | 點名 |
-| 通告 | `notice:read` / `notice:write` | 睇／發通告 |
-| 工具 | `tool:<slug>:read` / `write` | 個別工具 |
+| 通告 | `notice:read`／`notice:write` | 睇／發通告 |
+| 工具 | `tool:<slug>:read`／`tool:<slug>:write` | 個別工具 |
 
 > 新 scope 一定要先入呢張表（同 `03-CATALOG` 登記），然後才可以用。
 
 ---
 
 ## 5. Agent 開工前自檢（11 條，缺一唔准開始）
+
+> 自動檢查：提交前跑 `node scripts/spec_lint_v1.0.mjs`（零依賴；自動驗①scope 對照表 ②id／slug 對目錄 ③支部代號 ④14 節 ⑤舊字眼回歸）。任何 FAIL 未清唔准提交。
 
 - [ ] 我讀嘅係 `v2/apps/<slug>.md`，**唔係**舊 repo 嘅 README
 - [ ] `id`／`slug`／`layer`／`category` 同 [03-CATALOG](03-CATALOG.md) 一致（唔准改名）

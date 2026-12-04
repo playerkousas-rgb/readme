@@ -241,7 +241,7 @@
 2. **寫 spec**：`v2/apps/<slug>.md` 用 [02-APP-SPEC](02-APP-SPEC.md) 模板，14 節填齊。
 3. **定 scope**：用 §4 對照表嘅寫法；新 scope 先入 `02-APP-SPEC` §4。
 4. **上架設定**：`apps` 表填齊 §7 欄位；正式上架後不設逐人 `pilot_units` 門檻；若需封閉測試，另列臨時測試政策與退出日期。
-5. **驗收**：[02-APP-SPEC](02-APP-SPEC.md) §11 真機逐條 ＋ §5 自檢 11 條。
+5. **驗收**：[02-APP-SPEC](02-APP-SPEC.md) §11 真機逐條 ＋ §5 自檢 11 條 ＋ 跑 `node scripts/spec_lint_v1.0.mjs` 全綠（自動驗 scope／編號／支部代號／14 節／舊字眼回歸）。
 
 ---
 

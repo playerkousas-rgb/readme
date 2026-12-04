@@ -26,6 +26,8 @@
 
 ## 2. 一頁現況（2026-11-28）
 
+> **改完任何 v2 spec → 跑 `node scripts/spec_lint_v1.0.mjs`**（幾秒；自動驗 scope 對照、id／slug、支部代號、14 節齊唔齊、舊字眼回歸——檢討報告 E）。任何 FAIL 未清唔准提交；`node --test scripts/spec_lint.test.mjs` 係佢嘅守護測試。
+
 | 里程碑 | 狀態 | 下一步 |
 |:--:|---|---|
 | **M0 真理倉 2.0 共用基礎** | 🟡 更新中：核心規則、repo 去留、共用契約 | ✅ 世界介面已定案（像素遊戲大廳，[06-WORLD-UI](06-WORLD-UI.md)；MVP 場景次序待定）；定清 World 身份／跨 App 接入、共享資料與權限、共用 UI／互動和營運規則；盤點舊真理倉內容搬遷。個別 App 功能 spec 留到該 App 開工前完成 |
