@@ -7,7 +7,7 @@ layer: L0
 category: 平台
 status: planned
 version: v2.0.0
-repo: admin（獨立管理 App repo；實際部署契約待核實）
+repo: scout-admin（REPO ADMIN；用戶 2026-12-04 指明：原本做登記＋回報；scout-admin-blue.vercel.app）
 url: （admin repo 的內部管理部署；不列一般 App Store，正式 URL 待核實）
 gate: hard
 auth_required: true
@@ -26,7 +26,7 @@ configs: []
 ---
 
 ## 1. 一句目的
-你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。
+你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。**本 App 由舊 REPO `scout-admin`（原本做登記＋回報）重建**：成員側嘅登記＋回報整合入遊戲（面板／共用元件），管理側審批／審核係 GM 面板（[01-DECISIONS](../01-DECISIONS.md) §25）。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
@@ -50,16 +50,17 @@ configs: []
 | 9 | 健康睇板（登入失敗率、被踢次數、App 錯誤） | M | 5 個數字，紅／黃／綠 |
 | 10 | 共用回報／意見收件箱 | M | 每筆標明 App、版本、回報人、狀態；只限授權管理者查看 |
 | 11 | 作品／網站／教材投稿審核 | M | pending → approved／rejected／needs-edit；未審不得公開 |
-| 12 | 讚好／收藏管理分析 | M | 按 App／內容查看核對姓名＋角色名稱；scope 限制＋audit，並向用戶告知 |
+| 12 | 讚好／收藏管理分析 | M | **預設只睇匯總數字**；查看核對姓名＋角色名稱須 `engagement:read`＋寫明用途＋audit（B8），並向用戶告知 |
 | 13 | World 社交舉報／封鎖／公告管理 | O | 安全能力要有明確處理人、scope、審計及未成年人治理 |
 | 14 | 改密碼（任何有效 World 帳戶） | M | 不必由 owner 查看原密碼；只可重設／更改 |
+| 15 | 登記／回報信件化＋GM 信箱（桌面工作台適配） | M | 申請／回報變信入 GM 信箱；手機收信＋輕批核，詳細審核（旅團登記名單）用電腦大屏舒服（01-DECISIONS §26） |
 | 15 | 即時開通未審批申請／邀請碼直通 | X | 不可繞過 admin approval；pending 仍不能登入 |
 | 16 | 查看童軍個人資料全文／Scout Book 及進度總表 | X | 不做無差別全員查看；只授權明確管理工作所需的最少資料 |
 
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `world:accounts:approve` | owner（你） | 核對並批准／拒絕 SCOUT ID＋姓名申請與成人 Email＋姓名 pending 申請 |
+| `world:accounts:approve` | owner（你）；可授權**旅級審批人**限所屬旅範圍（B6） | 核對並批准／拒絕 SCOUT ID＋姓名申請與成人 Email＋姓名 pending 申請 |
 | `world:memberships:manage` | owner／明確授權的單位管理者 | 只管理獲授權旅團／支部 roster 與 role |
 | `apps:policy:write` | owner | 所有 App 的全域上架／暫停；不建立逐人登記 |
 | `feedback:manage` | owner／獲授權處理人 | 讀取及處理回報／意見；只能看處理所需身份資訊 |
@@ -84,7 +85,7 @@ configs: []
 | RPC（待設計） | `approve_request`、`reject_request`、`manage_membership`、`register_space`、`moderate_submission`、`resolve_feedback`、`read_engagement`、`owner_reset_password` 等；每項 server-side scope check＋audit |
 | 保留／隱私 | 投稿、回報、互動紀錄的保留期未定；收藏者名單不對普通用戶公開，管理員查詢要有 scope／audit 並告知用戶 |
 | 容量 | 審計 < 10 萬行／年 |
-| 保留 | 審計永久；`notify_log` 永久 |
+| 保留 | 審計保留期**待定**（未定前唔稱永久——A8；列入 M8 前置 #11 定案）；`notify_log` 保留期同步待定 |
 | 敏感度 | **high**（名單、帳戶操作） |
 
 ## 7. 與其他系統接口
@@ -139,8 +140,14 @@ configs: []
 - WhatsApp／Email 是否發送批准結果或開通通知、由系統自動發或管理員人工聯絡，仍待定；不能把登入密碼寄到 URL／log。
 - roster 管理由 owner 還是各旅團授權管理者執行，及 space 登記審核流程仍待定。
 - 未做跨單位報表（你未要求）。
+- 舊 repo 登記＋回報嘅業務流程細節未盤點（開工前補）。**同 `CEN-03` 分工已拍板（2026-12-04）**：拆**兩個 App**——本 App（PLAT-03）＝世界管理（審批／審核／GM 面板／審計）；`CEN-03` 保留**業務登記**（開旅團 account 貼 API KEY／URL 之類配置、工具 App 回報），唔塞入本 App。
 
 ## 14. 變更紀錄
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「後台／審計／最小權限」點寫） |
+| 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂審批流程／roster／最小權限措辭 |
+| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：審計保留改「待定」（A8）、互動預設匯總（B8）、旅級審批人 delegation（B6） |
+| 2026-12-04 | 規劃 v1.3 | 用戶指明 ADMIN＝REPO ADMIN `scout-admin`（原本做登記＋回報）；成員側登記＋回報整合入遊戲、管理側＝GM 面板；同 CEN-03 關係待拍板 |
+| 2026-12-04 | 規劃 v1.4 | 加功能 #15：登記／回報信件化＋GM 信箱（桌面工作台適配；01-DECISIONS §26） |
+| 2026-12-04 | 規劃 v1.5 | PLAT-03／CEN-03 分工拍板：拆兩個 App——本 App＝世界管理；CEN-03 保留業務登記（開旅團 account 貼 API KEY／URL、工具 App 回報） |

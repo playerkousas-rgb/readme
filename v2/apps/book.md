@@ -8,13 +8,13 @@ category: 旅團生態
 status: planned
 version: v2.0.0
 repo: book   # 新 repo；來源 4 個舊 repo
-url: （同 PLAT-01 同一主網域）/book
+url: （待部署：一個 App 一個 Vercel project／子網域——A5 定案，唔做 subpath）
 gate: hard
 auth_required: true
 identity_mode: central
 backend_operator: platform
 session_policy: central_single_device
-scopes: [book:unit:read, book:unit:write] # App capability only; backend enforces account + unit roster + role per record
+scopes: [book:<branch>:read, book:<branch>:write] # branch=cubs|scout|vs|rs；唔准 book:unit:*（A12）；backend enforces account + unit roster + role per record
 storage: supabase
 offline: true
 pwa: true
@@ -22,7 +22,7 @@ i18n: [zh-Hant, en]
 audience: both
 data_sensitivity: high
 merged_from: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOOK]
-configs: [cubs, scout, vs, rover]
+configs: [cubs, scout, vs, rs]
 ---
 
 ## 1. 一句目的
@@ -33,7 +33,7 @@ configs: [cubs, scout, vs, rover]
 |---|---|---|---|
 | 支部領袖 | 集會後 | 5 分鐘 | 一次過記 20 人嘅考核，唔使開 3 個網頁 |
 | 童軍成員 | 考完章 | 1 分鐘 | 見到自己進度、知差幾多 |
-| 家長（member） | 偶爾 | 1 分鐘 | 只讀自己小朋友 |
+| 家長（`parent`，經 `guardian_links`） | 偶爾 | 1 分鐘 | 只讀自己小朋友 |
 | 獲授權旅團管理者 | 換屆 | 30 分鐘 | 只匯出明確獲授權範圍內的資料；平台 owner 身份本身不授予全旅紀錄存取 |
 | 小童軍 `gh` | — | — | **不適用**：小童軍冇 BOOK，只有支部 portal 嘅「年資記錄」頁（`00-OVERVIEW` §3） |
 
@@ -58,15 +58,15 @@ configs: [cubs, scout, vs, rover]
 | `cubs` 幼童軍 | 金紫荊章相關項目；小隊（六人小隊） | `CUBSBOOK` |
 | `scout` 童軍 | 訓練段（標準／高級／艇長？）；Patrol | `SCOUTBOOK` |
 | `vs` 深資 | 服務時數、活動計劃 | `VSBOOK` |
-| `rover` 樂行 | 服務／項目式紀錄 | `ROVERBOOK` |
+| `rs` 樂行 | 服務／項目式紀錄 | `ROVERBOOK` |
 
 > ⚠️ 上表**係由 repo 名推測**。4 個舊 repo 嘅**實際表結構／欄位我未睇過**。M5 開工前必須做 §12 嘅 schema 對照，呢張表要按實情改。
 
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `book:unit:read` | App 功能 scope；實際可讀記錄須再滿足有效 World 帳戶、space active、roster 和該記錄 policy | 後端逐筆判斷 |
-| `book:unit:write` | 該單位有效 leader membership，且有此項目簽核權限 | 寫／改／簽核 |
+| `book:<branch>:read` | App 功能 scope；實際可讀記錄須再滿足有效 World 帳戶、space active、roster 和該記錄 policy | 後端逐筆判斷（票只證明 `sub`——[06-IDENTITY-CONTRACT](../06-IDENTITY-CONTRACT.md)） |
+| `book:<branch>:write` | 該單位有效 leader membership，且有此項目簽核權限 | 寫／改／簽核 |
 
 > World 登入只可開 App，不代表可讀所有紀錄。成員只讀**自己**一列；領袖只讀／寫其有效 unit scope。平台 `owner`／通用 `admin` 不自動越過資料政策。跨支部另由雙方同意 grant 限定資料類別／接收支部；grant 不會自動授予整份 BOOK 或成員名單。
 
@@ -74,7 +74,7 @@ configs: [cubs, scout, vs, rover]
 - 入口：Scout World／APP STORE `?app=book`；所有有效帳戶可開 App，但頁面資料依 account、space roster 和 role 授權（預設只載入可存取的 unit config）
 - 路由：`/`（自己支部名單）、`/m/<member>`（個人）、`/batch`（批量簽核）、`/export`
 - 分享／QR：**一律 APP STORE 深層連結** `?app=book`；唔准帶成員 ID 落 URL（私隱）
-- 票：`?t=` 60 秒 → verify → 自己 cookie（8 小時）
+- 票：`#t=` 60 秒（fragment）→ verify → 自己 cookie（8 小時）
 
 ## 6. 資料
 | 項 | 內容 |
@@ -101,7 +101,7 @@ configs: [cubs, scout, vs, rover]
 ## 9. 失敗模式
 | 情況 | 行為 |
 |---|---|
-| 驗票失敗 | 回 APP STORE `/login?next=/app/book`（fail-closed） |
+| 驗票失敗 | 回 APP STORE `/login?next=/?app=book`（fail-closed） |
 | 讀 space／roster／role 政策失敗 | 拒絕讀寫私人紀錄（fail-closed） |
 | 寫入衝突（兩人同時改） | 顯示兩版差異，**唔准**靜默覆蓋 |
 | 離線寫入未同步就登出 | 明確警告「有 N 條未送出」 |
@@ -111,7 +111,7 @@ configs: [cubs, scout, vs, rover]
 - 首屏 ≤ 200KB（gzip）／總 ≤ 1MB；**冇圖片**（頭像唔做）
 
 ## 11. 驗收（真機；**每個 config 各驗一次**）
-每個 config（`cubs`／`scout`／`vs`／`rover`）都要做：
+每個 config（`cubs`／`scout`／`vs`／`rs`）都要做：
 - [ ] iPhone Safari 390px／Android Chrome：名單開得到、唔爆版
 - [ ] 未登入直打 `/book` → 去登入，**見唔到任何名字**
 - [ ] 有效 World 帳戶可開 App；無 unit roster 的帳戶不能取得任何旅團私人紀錄
@@ -153,3 +153,5 @@ configs: [cubs, scout, vs, rover]
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（**合併族示範**：4 repo → 1 App、config 差異、schema 對照未做） |
+| 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂身份／通行／roster 授權措辭 |
+| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：scope `book:unit:*`→`book:<branch>:*`、支部代號 `rover`→`rs`、家長改 `parent`＋`guardian_links`、票改 `#t=`、部署定案 A5 |
