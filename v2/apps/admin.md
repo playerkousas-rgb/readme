@@ -50,7 +50,7 @@ configs: []
 | 9 | 健康睇板（登入失敗率、被踢次數、App 錯誤） | M | 5 個數字，紅／黃／綠 |
 | 10 | 共用回報／意見收件箱 | M | 每筆標明 App、版本、回報人、狀態；只限授權管理者查看 |
 | 11 | 作品／網站／教材投稿審核 | M | pending → approved／rejected／needs-edit；未審不得公開 |
-| 12 | 讚好／收藏管理分析 | M | 按 App／內容查看核對姓名＋角色名稱；scope 限制＋audit，並向用戶告知 |
+| 12 | 讚好／收藏管理分析 | M | **預設只睇匯總數字**；查看核對姓名＋角色名稱須 `engagement:read`＋寫明用途＋audit（B8），並向用戶告知 |
 | 13 | World 社交舉報／封鎖／公告管理 | O | 安全能力要有明確處理人、scope、審計及未成年人治理 |
 | 14 | 改密碼（任何有效 World 帳戶） | M | 不必由 owner 查看原密碼；只可重設／更改 |
 | 15 | 即時開通未審批申請／邀請碼直通 | X | 不可繞過 admin approval；pending 仍不能登入 |
@@ -59,7 +59,7 @@ configs: []
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
 |---|---|---|
-| `world:accounts:approve` | owner（你） | 核對並批准／拒絕 SCOUT ID＋姓名申請與成人 Email＋姓名 pending 申請 |
+| `world:accounts:approve` | owner（你）；可授權**旅級審批人**限所屬旅範圍（B6） | 核對並批准／拒絕 SCOUT ID＋姓名申請與成人 Email＋姓名 pending 申請 |
 | `world:memberships:manage` | owner／明確授權的單位管理者 | 只管理獲授權旅團／支部 roster 與 role |
 | `apps:policy:write` | owner | 所有 App 的全域上架／暫停；不建立逐人登記 |
 | `feedback:manage` | owner／獲授權處理人 | 讀取及處理回報／意見；只能看處理所需身份資訊 |
@@ -84,7 +84,7 @@ configs: []
 | RPC（待設計） | `approve_request`、`reject_request`、`manage_membership`、`register_space`、`moderate_submission`、`resolve_feedback`、`read_engagement`、`owner_reset_password` 等；每項 server-side scope check＋audit |
 | 保留／隱私 | 投稿、回報、互動紀錄的保留期未定；收藏者名單不對普通用戶公開，管理員查詢要有 scope／audit 並告知用戶 |
 | 容量 | 審計 < 10 萬行／年 |
-| 保留 | 審計永久；`notify_log` 永久 |
+| 保留 | 審計保留期**待定**（未定前唔稱永久——A8；列入 M8 前置 #11 定案）；`notify_log` 保留期同步待定 |
 | 敏感度 | **high**（名單、帳戶操作） |
 
 ## 7. 與其他系統接口
@@ -144,3 +144,5 @@ configs: []
 | 日期 | 版號 | 改乜 |
 |---|---|---|
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「後台／審計／最小權限」點寫） |
+| 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂審批流程／roster／最小權限措辭 |
+| 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：審計保留改「待定」（A8）、互動預設匯總（B8）、旅級審批人 delegation（B6） |

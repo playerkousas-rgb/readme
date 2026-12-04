@@ -4,7 +4,7 @@
 > **最新世界介面決定（2026-12-04）**：**唔做 3D 世界**；World 用戶介面用 **2D 像素風遊戲大廳**（Town Square 建物卡，點擊進入；在線好友＋底部導航）。見 [01-DECISIONS §24](01-DECISIONS.md)＋[06-WORLD-UI](06-WORLD-UI.md)。
 > **2026-11-26 基礎決定仍適用**：2.0 由 0 開始重建；舊 App 逐一叫 Agent 重做；**準備好 2.0 才一次過全部上架**，用戶可以自訂 APP STORE 版面。Scout World 2.0 使用新的 Supabase account，設 production 與 testing 兩個 project；除現有圖書館外，2.0 Apps 共用 production project，按 schema／table、RLS 和 scope 隔離。現有圖書館暫留在另一 Supabase account，不列入短期搬遷。
 > 本資料夾係 **2.0 規格包**（唔係 1.0 文件）。根 README **暫時唔改**；2.0 定稿後才寫 `README-2.0.md`。
-> 決策紀錄：[01-DECISIONS](01-DECISIONS.md) · 每個 App 嘅規劃格式：[02-APP-SPEC](02-APP-SPEC.md) · 分類目錄：[03-CATALOG](03-CATALOG.md) · 重建次序：[04-BUILD-ORDER](04-BUILD-ORDER.md)
+> 決策紀錄：[01-DECISIONS](01-DECISIONS.md) · 身份契約（只寫一次）：[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) · 世界介面：[06-WORLD-UI](06-WORLD-UI.md) · 每個 App 嘅規劃格式：[02-APP-SPEC](02-APP-SPEC.md) · 分類目錄：[03-CATALOG](03-CATALOG.md) · 重建次序：[04-BUILD-ORDER](04-BUILD-ORDER.md)
 
 ---
 
@@ -69,7 +69,7 @@
 | 幼童軍 `cubs` | ✅ | ✅ | — | ✅ | ✅ | ✅ |
 | 童軍 `scout` | ✅ | ✅ | — | ✅ | ✅ | ✅ |
 | 深資 `vs` | ✅ | ✅ | — | ✅ | ✅ | ✅ |
-| 樂行 `rover` | ✅ | ✅ | — | ✅ | ✅ | ✅ |
+| 樂行 `rs` | ✅ | ✅ | — | ✅ | ✅ | ✅ |
 
 > **合併機會**：5 個支部 portal、4 個 BOOK、4 個 BADGE（同時負責進度）、4–5 個集會，共約 18 個 repo → 4 個 App；集會屬 L3。詳見 [03-CATALOG](03-CATALOG.md) §3。
 
@@ -82,6 +82,8 @@
 | **cookie 唔可以共用** | `*.vercel.app` 屬 PSL，每個 App 係獨立 site | **60 秒一次性票**：中心簽 → App 驗 → App 自己種 cookie（[docs/61](../docs/61-registration-gate-and-single-session.md) §2） |
 | **PWA 要逐個裝** | 每個 App 一個 icon、一個 SW | APP STORE 殼都可以裝（做「總入口」icon），但子 App 想離線就仍要各自裝 |
 | **「唯一入口」只能做到軟閘** | 直打子站網址可以繞（純靜態 App） | 有後端嘅加硬驗票；靜態 App 認命做軟閘（[docs/61](../docs/61-registration-gate-and-single-session.md) §6 MG7：**唔可以用 standalone 放行**） |
+
+**部署模型（A5 定案，2026-12-04）**：一個 App 一個 Vercel project、各自 `*.vercel.app` 子網域；**唔做** monorepo subpath 共用網域（冇買網域＋PSL 限制；60 秒票制已為跨子網域設計）。定案寫入 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md)。
 
 **World 身份**：用戶以已批准的 SCOUT ID 或成人 Email 帳戶登入一次，經短效票換取各 App session（通常 8 小時）。所有 2.0 Apps 的登入身份一致並共用新的 World Supabase project；旅團空間在 World session 上額外檢查「空間已啟用＋帳戶在該旅團 roster」。現有圖書館暫留舊 Supabase account，短期不遷移。
 
@@ -106,7 +108,7 @@
 
 | 身份 | 申請方式 | 批准前 | 批准後登入 | 權限來源 |
 |---|---|---|---|---|
-| **SCOUT ID 帳戶**（童軍／成員） | 提交 SCOUT ID＋名冊姓名供管理員核對 | 不能登入 World | 批准後以 SCOUT ID＋密碼登入 | 已批准帳戶＋所屬空間 roster／role；核對姓名不公開 |
+| **SCOUT ID 帳戶**（童軍／成員） | 提交 SCOUT ID＋名冊姓名供管理員核對 | 不能登入 World | 批准後以 SCOUT ID＋一次性啟用碼啟用，首次登入強制設密碼（[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §2） | 已批准帳戶＋所屬空間 roster／role；核對姓名不公開 |
 | **成人 Email 帳戶**（領袖／家長） | 提交 Email＋姓名＋自設密碼，狀態 `pending` | 不能登入 World | 批准後以 Email＋密碼登入；不使用 OTP | 已批准 Email 帳戶＋逐單位 role／membership；家長不自動等同領袖；申請姓名不公開 |
 
 - World 名單只接受管理員批准為 `active` 的帳戶。任何人只提交表單或有 Email，都不代表已獲准登入／取得領袖權限。
@@ -142,14 +144,14 @@
 
 ```sql
 create table public.user_app_prefs (
-  member_id uuid not null references public.members(id) on delete cascade,
+  account_id uuid not null references public.world_accounts(id) on delete cascade,
   app_slug  text not null,
   visible   boolean not null default true,   -- 唔要就隱藏（唔等於冇權限）
   pinned    boolean not null default false,  -- 釘去「我的最愛」
   grp       text,                            -- 用戶自訂分類（我自己叫「常用」「訓練」）
   sort      int  not null default 0,
   updated_at timestamptz not null default now(),
-  primary key (member_id, app_slug)
+  primary key (account_id, app_slug)
 );
 ```
 
@@ -170,12 +172,12 @@ create table public.user_app_prefs (
 
 - 每個 App copyright 附近提供低調入口：PIN 只開該 App 的白名單短文案／排版快速編輯；完整 ADMIN 是獨立 `admin` repo／不列入 App Store，另用 World SSO＋scope 管理。
 - 每個 App 共用回報／意見、加入主畫面、讚好／收藏操作；作品／網站／教材集中到 World 投稿中心，先審核再發布。
-- 管理後台可按權限查看讚好／收藏者的核對姓名與角色名稱；普通用戶不看他人收藏名單，介面要清楚告知管理員可見。
+- 管理後台預設只睇讚好／收藏**匯總數字**；查看核對姓名／角色名稱須 `engagement:read`＋寫明用途＋audit（B8）；普通用戶不看他人收藏名單，介面要清楚告知管理員可見。
 - 前端快速編輯 PIN 可改預先允許的短文案／排版設定；真正的 ADMIN 一律使用管理者自己的 World 帳戶和明確 scope，PIN 不能查看／修改帳戶、回報、投稿、互動姓名或權限。
 
 ### 7.4 上架前必須有嘅三樣（否則「一次上架」＝一次死晒）
 
-- **回滾**：Vercel 每個專案可 promote 舊 deployment；你要識 30 秒內回到上一版。
+- **回滾**：Vercel 每個專案可 promote 舊 deployment；你要識 **10 分鐘內**回到上一版（A7 統一時限）。
 - **分組測試**：至少 1 個旅 + 1 個支部做 pilot（唔係你自己一個人試）。
 - **App 停用開關**：`apps.access_mode='closed'` 可關閉已上架 App 的 World 入口（[docs/62](../docs/62-one-control-plane-for-all-apps.md)）；各 App 私隱資料後端仍須獨立 fail-closed，APP STORE 關入口唔等於後端安全閘。
 
@@ -190,7 +192,7 @@ create table public.user_app_prefs (
 | 3 | World roster 與旅團空間名單分開 | World 帳戶先經管理員批准；旅團空間亦須已登記啟用，帳戶並在該旅團 roster 才可進入 |
 | 4 | 每個 App 都有同一份規格 | `v2/apps/<slug>.md` 100% 有齊 [02-APP-SPEC](02-APP-SPEC.md) 必填欄 |
 | 5 | App 入口全員通行、內部功能受角色控制 | 所有 World 成員可開 App；領袖／管理功能依有效 membership／role，敏感資料由所屬 App 後端授權 |
-| 6 | 出事 30 秒內可回滾 | 你實測過一次 promote 舊版 |
+| 6 | 出事 10 分鐘內可回滾 | 你實測過一次 promote 舊版 |
 | 7 | 通告要登入但 Push 仍然到 | 舊訂閱用戶完成遷移（或明確接受流失） |
 | 8 | 全 App 共用設計／操作 | 每個 App 使用同一 shell 與 common actions；回報、安裝、讚好／收藏可用；投稿送到 World 中央投稿中心 |
 | 9 | 管理後台與前端快速編輯分開 | 快速編輯 PIN 只改白名單 public text/layout；獨立 admin repo 以 World SSO／scope 管理，所有操作留 audit |
@@ -201,6 +203,6 @@ create table public.user_app_prefs (
 
 - ❌ 唔做即時生效的自由註冊、Email OTP、Magic Link、Google 登入；SCOUT ID 及成人 Email 申請都要管理員批准後才可登入。
 - ❌ 唔買網域（所以唔會有「一個 cookie 通行」）。
-- ❌ 唔把 68 個 App 合成一個 monolith（[docs/63](../docs/63-system-blueprint-six-parts.md) §6）。
+- ❌ 唔把約 70 個 App 合成一個 monolith（[docs/63](../docs/63-system-blueprint-six-parts.md) §6）。
 - ❌ 唔用 GEMINI 做入口，亦唔靠佢保護任何資料。
 - ❌ 唔為改名而改現有 91 個 repo 名（會壞連結；用分類表做真相）。

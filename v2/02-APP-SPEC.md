@@ -1,6 +1,6 @@
 # v2.0 — App 規劃書規格（每個 App 一份，Agent 只讀自己嗰份）
 
-> **用途**：2.0 每個 App **開工之前**必須有 `v2/apps/<slug>.md`，用下面同一個格式。目的有三個：① 你一眼睇到個 App 做乜、幾時得；② Agent 唔會自己發明需求；③ 68 個 App 唔會各自一套。
+> **用途**：2.0 每個 App **開工之前**必須有 `v2/apps/<slug>.md`，用下面同一個格式。目的有三個：① 你一眼睇到個 App 做乜、幾時得；② Agent 唔會自己發明需求；③ 約 70 個 App 唔會各自一套。
 > **規則**：格式**唔准改**（可以加附錄，唔可以刪節）。14 節全部要填；唔適用就寫「不適用：原因」，**唔准留空**。
 > 分類代號／App 編號：見 [03-CATALOG](03-CATALOG.md)。重建次序：見 [04-BUILD-ORDER](04-BUILD-ORDER.md)。
 
@@ -22,7 +22,7 @@ v2/apps/_template.md       # 空白模板（唔准改結構）
 
 ```markdown
 ---
-id: TOOL-012                  # 由 03-CATALOG 分配；唔准自創
+id: TOOL-002                  # 由 03-CATALOG 分配；唔准自創
 slug: knotmaster              # = ?app=；細楷 ASCII
 name_zh: 繩結大師
 name_en: Knot Master
@@ -65,7 +65,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 
 ## 4. 權限（scope → 睇得到／做得到）
 
-**身份／後端邊界（frontmatter 必填）**：每份 2.0 App 預設 `identity_mode: central`，由 `PLAT-02`／Scout World 發票；所有有效 World 帳戶可開啟所有已上架 App，不逐 App 登記。除現有圖書館暫留於舊 Supabase account 外，2.0 Apps 共用新的 World production project；各 App 可獨立部署，資料由 schema／table、RLS 和 role／unit membership／scope 隔離。`backend_operator` 表示資料域維護責任，不代表另有本地登入或獨立 SQL project。管理權使用中央 World owner identity＋server-side scope，不建立 App-local 超管帳密；不得將帳號、密碼、PIN、key 寫入 repo、頁首、註解、前端 bundle、URL 或 API response，亦不得在 UI／名冊暴露超管身份。`session_policy` 預設 `central_single_device`；前端只持有短效 session/token，不得內藏後端密鑰；敏感資料每次由後端授權。只有明確記錄例外原因並經用戶批准，才可設 `public_exception`；不設一般 `local` 身份模式。
+**身份／後端邊界（frontmatter 必填）**：每份 2.0 App 預設 `identity_mode: central`，由 `PLAT-02`／Scout World 發票；所有有效 World 帳戶可開啟所有已上架 App，不逐 App 登記。除現有圖書館暫留於舊 Supabase account 外，2.0 Apps 共用新的 World production project；各 App 可獨立部署，資料由 schema／table、RLS 和 role／unit membership／scope 隔離。`backend_operator` 表示資料域維護責任，不代表另有本地登入或獨立 SQL project。管理權使用中央 World owner identity＋server-side scope，不建立 App-local 超管帳密；不得將帳號、密碼、PIN、key 寫入 repo、頁首、註解、前端 bundle、URL 或 API response，亦不得在 UI／名冊暴露超管身份。`session_policy` 預設 `central_single_device`；前端只持有短效 session/token，不得內藏後端密鑰；敏感資料每次由後端授權。（完整身份契約只寫喺 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md)：**票只證明 `sub`，權限一律後端／RLS 即時查**。）只有明確記錄例外原因並經用戶批准，才可設 `public_exception`；不設一般 `local` 身份模式。
 | Scope | 邊個有 | 影響 |
 |---|---|---|
 | `tool:knot:read` | 所有已登入 | 睇全部繩結 |
@@ -73,10 +73,10 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 > scope 命名：`<領域>:<對象>:<動作>`（read/write/admin）。**唔准自創**；新 scope 要喺本節列出並喺 03-CATALOG 登記。
 
 ## 5. 入口與路由
-- 唯一入口：APP STORE `?app=knotmaster`
+- 唯一入口：APP STORE `?app=knotmaster`；**深層連結統一格式＝`?app=<slug>`＋可選 `&next=<path>`**（`next` 只准站內相對路徑；全系統只有呢一種格式——A4 拍板；PLAT-04 通告 slug＝`circulars`）
 - App 內路由：`/`（列表）`/knot/<id>`
 - 分享／QR：**一律指 APP STORE 深層連結**，唔准用子站網址
-- `central` 票：`?t=<60 秒票>` → 驗票 → 種 App session；App 不另設用戶登入／逐 App 登記，資料寫入共用 World Supabase project 的核准資料域。
+- `central` 票：`#t=<60 秒票>`（**fragment**，2026-12-04 起棄用 `?t=`；驗票後 `replaceState` 清走——見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §4）→ 驗票 → 種 App session；App 不另設用戶登入／逐 App 登記，資料寫入共用 World Supabase project 的核准資料域。
 
 ## 6. 資料
 | 項 | 內容 |
@@ -116,7 +116,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 - [ ] 任一有效 World 帳戶可開所有已上架 App；不需逐 App 登記
 - [ ] `central_single_device`：第二部機登入同一帳戶 → 第一部 ≤60 秒被踢；所有 App 共用該 World 帳戶 session 政策
 - [ ] 離線（飛行模式）→ 開得到列表
-- [ ] 加入主畫面 → 開 icon 仍驗證 World session（MG7：唔准 standalone 放行）
+- [ ] 加入主畫面 → 開 icon 仍驗證 World session（MG7：唔准 standalone 放行；離線按 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §7 離線寬限＝唯讀）
 - [ ] 中英切換（L1–L6）
 - [ ] 圖標 9 檔（G11）、`© SCOUT SYSTEM`、雙版號（V1）
 - [ ] `noindex` 生效
@@ -162,9 +162,9 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 - 每個 user-facing App 都用同一操作元件提供：回報／意見、讚好、收藏、加入主畫面；安裝依瀏覽器能力提供原生提示或簡短操作指引，不得假裝安裝成功。
 - 「提交作品／網站分享／教材分享」集中在 Scout World 投稿中心；App 可連去投稿中心，不在每個 App 重複建投稿表單。投稿需先待審，不可直接公開。
 - 每個 App 頁底 copyright 附近的低調入口只進入**該 App 自己的前端快速編輯模式**；PIN 通過後可改預先白名單內的小段 public text／layout fields，不用改 Git。它不是 `PLAT-03 admin`，不可查看帳戶、回報／投稿、互動者姓名或管理權限。
-- 前端快速編輯只寫 server-side 的結構化 content/layout overrides；只接受純文字／白名單選項，拒絕任意 HTML／JavaScript／CSS／未檢查 URL；留變更版本／audit 並可回滾。短 PIN 是低摩擦門，不當完整安全認證；PIN 放 server-side Vercel environment，不進 Git／前端 bundle／URL。
+- 前端快速編輯只寫 server-side 的結構化 content/layout overrides；只接受純文字／白名單選項，拒絕任意 HTML／JavaScript／CSS／未檢查 URL；留變更版本／audit 並可回滾。短 PIN 是低摩擦門，不當完整安全認證；**PIN 統一由 PLAT-01 Store 後端驗證**（server-side Vercel environment；A6），各 App 只讀 override；唔進 Git／前端 bundle／URL。
 - `PLAT-03 admin` 是另一個獨立管理 App／repo，負責 World 帳戶、權限、回報、投稿審核與互動姓名；不列入一般 App Store，登入用個人 World 管理帳戶＋精確 scopes。直接網址/API 仍需 server-side 驗權。
-- Like/favorite 事件要綁 `account_id`、`app_slug`、`target_id`、時間；可公開 aggregate like count，但一般用戶看不到點讚者或收藏者姓名，favorite 清單預設只屬於本人。獲 `engagement:read` scope 的管理者可在獨立 admin App 同時查看核對姓名、角色名稱及互動項目；收藏者身份可被管理員查看須在產品介面清楚告知。
+- Like/favorite 事件要綁 `account_id`、`app_slug`、`target_id`、時間；可公開 aggregate like count，但一般用戶看不到點讚者或收藏者姓名，favorite 清單預設只屬於本人。管理後台**預設只睇匯總數字**；獲 `engagement:read` scope 的管理者查看核對姓名／角色名稱須寫明用途＋留 audit（B8）；收藏者身份可被管理員查看須在產品介面清楚告知。
 - Vercel redeploy/reset 不會自動回滾 DB overrides 或用戶資料；快速編輯內容需要自己的版本紀錄、備份與 restore 流程。
 
 ---
@@ -177,7 +177,7 @@ merged_from: []               # 例 book: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOO
 id: TRP-04
 slug: book
 merged_from: [CUBSBOOK, SCOUTBOOK, VSBOOK, ROVERBOOK]
-configs: [cubs, scout, vs, rover]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
+configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 ```
 
 | 節 | 合併族要額外寫 |
@@ -202,7 +202,7 @@ configs: [cubs, scout, vs, rover]     # 小童軍冇 BOOK（見 00-OVERVIEW §3�
 | 平台 | `apps:read` | 睇目錄（所有已登入都有） |
 | 平台 | `apps:prefs:write` | 改自己版面（擺位／分類／隱藏） |
 | 平台 | `apps:policy:write` | 改 App 上架／政策（只 owner） |
-| 帳戶 | `world:accounts:approve` | 核准／拒絕 World 申請（只 owner） |
+| 帳戶 | `world:accounts:approve` | 核准／拒絕 World 申請（owner；可授權**旅級審批人**限所屬旅範圍——B6） |
 | 帳戶 | `world:memberships:manage` | 管理明確授權 unit roster／role |
 | 個人資料 | `profile:fields:write` | 改自己角色名稱及額外公開欄位；不可改正式 role |
 | 意見 | `feedback:create` / `feedback:manage` | active user 提交回報／授權管理者處理 |
@@ -220,7 +220,7 @@ configs: [cubs, scout, vs, rover]     # 小童軍冇 BOOK（見 00-OVERVIEW §3�
 
 ---
 
-## 5. Agent 開工前自檢（10 條，缺一唔准開始）
+## 5. Agent 開工前自檢（11 條，缺一唔准開始）
 
 - [ ] 我讀嘅係 `v2/apps/<slug>.md`，**唔係**舊 repo 嘅 README
 - [ ] `id`／`slug`／`layer`／`category` 同 [03-CATALOG](03-CATALOG.md) 一致（唔准改名）
@@ -228,7 +228,7 @@ configs: [cubs, scout, vs, rover]     # 小童軍冇 BOOK（見 00-OVERVIEW §3�
 - [ ] §4 用嘅 scope **全部**喺 §4 對照表出現過
 - [ ] §5 入口係 APP STORE，分享連結**冇**用子站網址
 - [ ] §6 有寫容量／保留／敏感度；`high` 就唔准用 Canvas 或軟閘
-- [ ] §9 有寫中央驗票／本地 auth 失敗及讀政策失敗
+- [ ] §9 有寫中央驗票失敗／讀政策失敗（**冇本地 auth**——本地登入已取消）
 - [ ] §10 有體積預算（S1／S7），並按 §2.1 避免不必要框架／首屏負擔
 - [ ] UI 首頁直達主要任務；文案無 AI 式長篇介紹／冗餘解說；必要教學／安全資訊保留並放在合適位置
 - [ ] §11 真機清單包含：未登入被擋、第二部機被踢、離線、PWA、雙語

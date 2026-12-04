@@ -29,7 +29,7 @@
 | 7 | **MEDIUM** | 童軍總會／平台治理者 | `v2/01-DECISIONS §21–23`、`v2/03-CATALOG` | 共用平台的決策責任尚未形成一張權限責任表：誰能核准 World 核心身份／角色政策、正式童軍資料欄位、總會名稱／標誌素材與全域公告；單位負責人又可管理哪些 scope。這是治理與共用規則，不是要求現在定每個 App 的功能。 |
 | 8 | **MEDIUM** | 未成年用戶／家長／平台營運 | `v2/01-DECISIONS §17–18、§23`、`v2/apps/admin.md` | 共用社交／互動的隱私與安全原則已有一些，但對整個 World 都適用的最低基線尚未集中：封鎖／舉報入口、管理員查看身份的 scope／audit、資料保留和事件升級責任目前散在不同 spec 或仍待定。各場景具體社交功能可延後。 |
 | 9 | **MEDIUM** | 維運者／部署負責人 | `v2/01-DECISIONS §21–22`、`v2/04-BUILD-ORDER M0/M8` | production／testing project 與 Vercel Environment Variables 方向已定，但 schema migrations 如何從 testing 推到 production、如何回退、備份還原和環境變數輪替尚未形成一份可執行的共用 release／recovery 契約。 |
-| 10 | **LOW** | 真理倉維護者 | `v2/README.md`、`v2/01-DECISIONS.md` | 多處既有文件標示 2026-11-28 修訂，但本輪日期為 2026-11-26；時間順序不可能。讀者無法判斷是預填日期、時區問題或舊文件錯記。 |
+| 10 | **LOW** | 真理倉維護者 | `v2/README.md`、`v2/01-DECISIONS.md` | 多處既有文件標示 2026-11-28 修訂，但本輪日期為 2026-11-26；時間順序不可能。讀者無法判斷是預填日期、時區問題或舊文件錯記。**【已關閉 2026-12-04】11-28 係真實修訂日期（預審報告寫於 11-26），唔係錯記；檢討報告亦已建議關閉。** |
 | 11 | **HIGH** | 程序員／World 場景設計者／未成年用戶 | `v2/00-OVERVIEW`、`v2/01-DECISIONS §23`、`v2/04-BUILD-ORDER M1` | 使用者需要在同一 Scout World 場景同時看見其他人，但目前未定線上 Presence／位置同步契約：同一場景 channel 如何分組、誰可加入、公開哪些虛擬角色欄位、離線如何消失、位置是否保存。Supabase Realtime Presence＋Broadcast 是候選方案；另需 World identity 提供可供 Realtime 驗證的短效使用者 JWT，並以 `realtime.messages` RLS 限制 private channel，不能把 service-role key 放到瀏覽器。尚未做雙用戶 POC、RLS 驗證或容量測試；不可當成已定架構。 |
 
 ## 3. 後續 App／場景細節（不是目前真理倉基礎阻塞）

@@ -5,16 +5,18 @@
 
 ---
 
-## 1. 讀嘅次序（Agent 開工只讀 3 份）
+## 1. 讀嘅次序（Agent 開工必讀 5 份）
 
 | # | 檔案 | 幾時讀 | 你會得到 |
 |:--:|---|---|---|
 | 1 | [`00-OVERVIEW.md`](00-OVERVIEW.md) | 第一次 | 八層係乜、L0 四件、唔買網域嘅後果、一次上架點做 |
 | 2 | [`03-CATALOG.md`](03-CATALOG.md) | 要知道「呢個 App 叫乜編號」 | 編號規則、合併表、待確認清單 |
-| 3 | [`02-APP-SPEC.md`](02-APP-SPEC.md)＋[`apps/<slug>.md`](apps/) | 開工前 | 14 節模板、scope 對照、驗收清單 |
+| 3 | [`02-APP-SPEC.md`](02-APP-SPEC.md) | 開工前 | 14 節模板、scope 對照、驗收清單 |
+| 4 | [`apps/<slug>.md`](apps/) | 開工前 | 該 App 嘅 14 節規劃書 |
+| 5 | [`06-IDENTITY-CONTRACT.md`](06-IDENTITY-CONTRACT.md) | 開工前 | 帳戶／票／session／roster／scope／名牌**唯一規則**（其他檔只放連結） |
 
 補充（有需要才讀）：
-- [`01-DECISIONS.md`](01-DECISIONS.md)：初始定案＋2026-11-28 身份／全 App 通行／旅團 roster／社交修訂＋2026-12-04 世界介面修訂（§24）；舊決策由最新明確修訂覆蓋。
+- [`01-DECISIONS.md`](01-DECISIONS.md)：初始定案＋2026-11-28 修訂＋2026-12-04 修訂（§24 世界介面）；舊決策由最新明確修訂覆蓋；歷史決策喺 [`01a-HISTORY.md`](01a-HISTORY.md)。
 - [`04-BUILD-ORDER.md`](04-BUILD-ORDER.md)：M0–M8 施工順序、每步驗收、上架 runbook。
 - [`06-WORLD-UI.md`](06-WORLD-UI.md)：**世界介面定案**（像素遊戲大廳、場景↔建物對照、場景註冊契約、遊戲化邊界）；做 `PLAT-01`／任何場景前必讀。
 - [`05-ROLE-AUDIT.md`](05-ROLE-AUDIT.md)：按用戶、程序員、遊戲策劃、美術、童軍治理等視角做的作者側多角色預審；**不是正式金魚審**。
@@ -34,7 +36,7 @@
 | M7 AI 定位 | ⬜ | 只需文件 |
 | M8 營運＋上架 | ⬜ | 卡全部 |
 
-**規模**：91 個 public repo → **約 70 個 App**（26 個 repo 合併成 9 個、1 個退役）＋ 2 個全新（身份核心、ADMIN）。
+**規模**：91 個 public repo → **約 70 個 App**（27–28 個 repo 合併成 9 個合併目標、1 個退役）＋ 2 個全新（身份核心、ADMIN）。
 
 ---
 

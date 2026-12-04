@@ -19,12 +19,12 @@
 | 里程碑 | 做乜 | 產出 | 卡住咩 | 估算 |
 |:--:|---|---|---|---|
 | **M0** | 真理倉 2.0 範圍與共用基礎定稿 | 共用規則／實作契約／舊內容去留方向；不寫完所有 App 功能、不建立正式 infra | M1 | 進行中 |
-| **M1** | 身份地基 | `PLAT-01` 骨架 + `PLAT-02` | 所有閘 | 大 |
+| **M1a／M1b** | 身份地基（B10 拆兩段） | `PLAT-01` 骨架 + `PLAT-02` | 所有閘 | 大 |
 | **M2** | 管治 | `PLAT-03` ADMIN | 你脱離 DB editor | 中 |
 | **M3** | 通告 | `PLAT-04` 重建（要登入） | 舊讀者 | 中 |
 | **M4** | 中央生態 | `CEN-02` public；`CEN-01`~`CEN-05` 全接 Scout World identity，共用 World Supabase project 並按資料域／RLS 隔離 | L1 spec／API 契約 | 大 |
 | **M5** | 旅團生態（先 1 個支部） | `TRP-01`~`TRP-05` 接 World identity；旅團 space＋roster 授權 | 5 個支部上線 | 大 |
-| **M6** | 工具（分批） | `TOOL-*` 46 個 | 68 個 App 有閘 | 最大 |
+| **M6** | 工具（分批） | `TOOL-*` 46 個 | 約 70 個 App 有閘 | 最大 |
 | **M7** | AI | `AI-01` GEMINI 定位文件 | — | 細 |
 | **M8** | 營運＋一次上架 | 備份／監控／回滾演練 → 開閘 | 上線 | 中 |
 
@@ -53,9 +53,13 @@
 
 ---
 
-## 3. M1 — 身份地基（最重要，唔可以跳）
+## 3. M1 — 身份地基（最重要，唔可以跳；**B10：拆 M1a／M1b**）
 
 **範圍**：`PLAT-01` 殼 + `PLAT-02` 身份核心。
+
+**分段（B10，2026-12-04）**：
+- **M1a（做完先算過咗）**：下面 items 2–7、9 ＝ 帳戶 schema／owner bootstrap／負向測試／登入路由／active gate／單 session／白名單。
+- **M1b（跟手做，唔准拖落 M2）**：下面 items 1、8、10、11 ＝ 共用 UI shell／角色名牌＋名錄／快速編輯／Presence spike。
 
 **做乜**
 1. 先定並實作共用 UI system：Scout World shell／design tokens／共用元件（導航、按鈕、表單、角色名牌、loading／empty／error）；Apps 引用同一套，不各自複製造一套。World 大廳介面定案見 [06-WORLD-UI](06-WORLD-UI.md)（像素遊戲大廳、場景註冊契約；唔做 3D）。
@@ -94,7 +98,7 @@
 
 **範圍**：獨立 `admin` repo／`PLAT-03` 管理 App；不列 Store，使用 World SSO＋個人 scopes。各 App 的 copyright 前端快速編輯器是另一套低權限系統，不屬此 ADMIN。
 
-**做乜**：核對 SCOUT ID＋名冊姓名及 Email＋姓名＋密碼申請（pending → approved/rejected）；姓名只供核對、不公開。再建所有 App 共用後台：回報／意見收件箱、作品／網站／教材投稿審核、like/favorite 姓名報表、帳戶／membership／space 管理、App 上架、audit。各入口用 World SSO＋個人 scopes，不用共享預設密碼。
+**做乜**：核對 SCOUT ID＋名冊姓名及 Email＋姓名＋密碼申請（pending → approved/rejected）；姓名只供核對、不公開。批准 SCOUT ID 成員時產生**一次性啟用碼**（領袖線下交付、首次登入強制改密碼——[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §2，B1）；owner 可授權**旅級審批人**限所屬旅（B6）。再建所有 App 共用後台：回報／意見收件箱、作品／網站／教材投稿審核、like/favorite 姓名報表（預設只睇匯總，B8）、帳戶／membership／space 管理、App 上架、audit。各入口用 World SSO＋個人 scopes，不用共享預設密碼。
 
 **驗收**
 - [ ] SCOUT ID＋姓名／成人 Email＋姓名申請未批准時不能登入／取票；核對姓名不公開；批准帳戶不會自動授予 leader role。
@@ -114,9 +118,9 @@
 **範圍**：`scout-circulars` 重建，**通告要登入**（決定 5，推翻舊「公開 feed」方案）。
 
 **做乜**
-1. 讀通告 → 要登入（guest 只見到「請登入」，唔見標題）。
-2. Push 訂閱 → 綁 `member_id`（唔再係匿名 endpoint）。
-3. 通知 link → 一律指 `PLAT-01` 深層連結（`?app=circulars&id=…`）。
+1. 讀通告 → 要登入（未登入 `anonymous` 只見到「請登入」，唔見標題）。
+2. Push 訂閱 → 綁 `account_id`（唔再係匿名 endpoint；圖書館舊 DB 只存 `account_id` 文字欄——[06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §9）。
+3. 通知 link → 一律指 `PLAT-01` 深層連結（`?app=circulars&next=/notice/<id>`；統一格式見 [02-APP-SPEC](02-APP-SPEC.md) §5）。
 4. 為家長開多一批帳戶（M2 已開好通道）。
 
 **唔准動**（SG10-a）：現有 Push 訂閱流程、`start_url`、現有通告 URL 結構 → 只加不減。
@@ -125,7 +129,7 @@
 - [ ] 舊訂閱者仍然收到通知，撳得入（唔會 404）。
 - [ ] 未登入開通告 link → 見登入頁，唔見內容。
 - [ ] `scout-circulars` 嘅 `start_url` 冇改。
-- [ ] 家長帳戶（member 角色）睇到通告，但睇唔到旅團名單。
+- [ ] 家長帳戶（`parent` 角色，經 `guardian_links` 連結）睇到通告，但睇唔到旅團名單。
 
 ---
 
@@ -156,7 +160,7 @@
 3. `TRP-05` BADGE／進度（用戶確認兩者係同一功能）
 4. `TRP-01` 旅系統（含點名；接 World identity，資料落在共用 World Supabase，由旅方按授權管理資料域）
 
-**合併前必做**：4 個 BADGE repo＋4 個 BOOK repo 嘅 schema 對照表（表／欄／儲存鍵／差異）→ 寫入對應 spec「§8 資料」節。**冇對照表唔准合併。**
+**合併前必做**：4 個 BADGE repo＋4 個 BOOK repo 嘅 schema 對照表（表／欄／儲存鍵／差異）→ 寫入對應 spec「§6 資料」節。**冇對照表唔准合併。**
 
 **驗收**
 - [ ] 幼童軍 21 旅全條線（portal＋BOOK＋BADGE／進度＋集會）行得通。
@@ -177,7 +181,7 @@
 - **B2 技能＋地圖段**（001–028）：約 15 個。
 - **B3 創作＋通訊＋遊戲**（030–053）。
 - **B4 活動＋媒體**（060–076）。
-- **B5 待確認 13 個**（答完先做）。
+- **B5 待確認 14 個**（答完先做）。
 
 **每個 App 做完定義**：`02-APP-SPEC` §11 真機驗收通過＋spec 14 節齊＋`apps` 表欄位齊（`03-CATALOG` §7）＋使用共用 shell／design tokens＋量測首屏體積＋完成 UI 文案精簡檢查＋驗收 PIN 快速編輯只改白名單 text/layout、即時讀取 override 且不觸碰 full ADMIN／私隱資料。
 
@@ -214,7 +218,7 @@
 | 8 | **舊系統仍在線**，直到 2.0 全部驗收（決定 12 後半） | 唔可以出現「兩邊都冇」 |
 | 9 | **互動／投稿私隱告知** | 用戶要知道讚好／收藏姓名可由具 scope 管理者查看；投稿會先審核 |
 | 10 | **管理員安全開通／復原流程** | 不用固定共用密碼；個人帳戶、強密碼、重設和 audit 有演練 |
-| 11 | **回報／投稿／互動與附件保留政策** | 確定最小收集、保留期、刪除及未成年人資料處理 |
+| 11 | **回報／投稿／互動與附件保留政策＋審計保留期＋未成年私訊規則** | 確定最小收集、保留期、刪除及未成年人資料處理；審計保留期一並定案（A8，未定前唔稱永久）；未成年私訊規則定案前按 [01-DECISIONS](01-DECISIONS.md) §17：預設關、成人↔未成年一對一禁（B7） |
 
 ### 10.2 上架日流程
 1. 先在未正式上架的封閉測試環境由 pilot 用戶驗收；測試邀請只控制測試環境，不能形成正式 App 的逐人登記閘。
@@ -234,7 +238,7 @@
 | 里程碑 | 狀態 | 備註 |
 |:--:|---|---|
 | M0 | 🟡 更新中 | 同步 World identity、全 App 通行、旅團 space＋roster；待補兩份 App spec／核實資料 API 與功能設定契約 |
-| M1 | ⬜ 未開始 | 建 Scout World identity，所有 user-facing Apps 接入；包含 CEN-01／TRP-01 |
+| M1a／M1b | ⬜ 未開始 | B10 拆段：M1a＝帳戶／登入／票／session／白名單先行；M1b＝shell／名牌／快速編輯／Presence 跟手；所有 user-facing Apps 接入；包含 CEN-01／TRP-01 |
 | M2 | ⬜ | 卡：M1 |
 | M3 | ⬜ | 卡：M1（要帳戶） |
 | M4 | ⬜ | CEN-01 接 World identity、保留可行的資料後端責任；`BadgeHouse`／`course`／`CERT` 細節待核實 |

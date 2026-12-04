@@ -1,6 +1,7 @@
 # v2.0 — 決策紀錄（你嘅答案 × 落地影響）
 
 > 基礎決策始於 2026-11-26；最新修訂見 §14–24（2026-11-28 至 2026-12-04）。凡新修訂與舊段落衝突，以較新、明確確認的決定為準。
+> **身份／票／session／roster／scope／名牌嘅統一規則只寫喺 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) 一份**；歷史決策搬去 [01a-HISTORY](01a-HISTORY.md)（勿當現行規格）。
 > 每條格式：**你講** → **我嘅解讀** → **對 2.0 嘅影響** → **要跟進**.
 
 ---
@@ -52,11 +53,11 @@
 **你**：通告未來是要登入才能用。
 **解讀**：圖書館**全站要登入**，取消「公開 feed ＋ 會員工具」兩層方案（我上次建議作廢）。
 **影響**（要一齊做，否則上線即斷）：
-1. **Push 訂閱要綁 `member_id`**；現時匿名訂閱要**遷移**（發一次「請登入重新訂閱」通告）或**明確放棄**。
-2. Push 通知嘅 link **一律指 APP STORE 深層連結**（`?app=library&next=/notice/<id>`），唔可以直指子站，否則撳入撞登入牆。
+1. **Push 訂閱要綁 `account_id`**（統一主鍵，B9）；圖書館留舊 Supabase，只存 `account_id` **文字欄**對應 World 帳戶，唔做 cross-account FK（見 [06-IDENTITY-CONTRACT](06-IDENTITY-CONTRACT.md) §9）。現時匿名訂閱要**遷移**（發一次「請登入重新訂閱」通告）或**明確放棄**。
+2. Push 通知嘅 link **一律指 APP STORE 深層連結**（`?app=circulars&next=/notice/<id>`；slug 統一 **`circulars`**，「圖書館」只係顯示名——A4 拍板），唔可以直指子站，否則撳入撞登入牆。
 3. 已裝主畫面嘅讀者，開閘後**一律要登入**（唔可以用 standalone 放行，MG7）。
 4. 家長要有 World 帳戶；依 2026-11-28 §14 成人可用 Email＋密碼申請，需管理員批准後才生效；不再按舊稿由 ADMIN 逐個手動開戶。
-**跟進**：`scout-circulars` 2.0 重建時，`push_subscriptions` 加 `member_id`（nullable→遷移→not null）。
+**跟進**：`scout-circulars` 2.0 重建時，`push_subscriptions` 加 `account_id`（nullable→遷移→not null）。
 
 ---
 
@@ -72,7 +73,8 @@
 | `leader` | 經批准並列入指定單位 roster 的領袖 | 只在該 unit scope 使用 leader 功能；跨支部資料按雙方授權 | 未獲 grant 的跨單位資料、改全站政策 |
 | `member` | 有有效 SCOUT ID 的童軍成員 | 使用所有上架 App；查看／更新自己的授權資料 | 看他人私人進度或紀錄 |
 | `parent` | 成人 Email 帳戶，經批准並按需連結監護／家長身份 | 只使用明確授權的家長功能；不自動等同 leader | 未授權的兒童資料、其他旅團資料 |
-| `guest` | 未批准／未登入 | 只可見登入／申請狀態或明確公開頁；所有上架 App 的受保護功能均拒絕 | 未登入存取任何受保護內容 |
+| `anonymous` | 未批准／未登入（舊名 `guest`，**棄用**——A9） | 只可見登入／申請狀態或明確公開頁；所有上架 App 的受保護功能均拒絕 | 未登入存取任何受保護內容 |
+| `temp_guest` | 臨時訓練班學員（有期限、有明確 scope） | 只在期限＋scope 內用指定功能 | 逾期或超 scope 存取 |
 
 **2026-11-26 舊確認（權限邊界仍參考，開戶流程已由 §14 更新）**：唔設通用「區 admin／旅 admin」兩級；各系統管理角色按明確 scope 定義。CEN-03 業務登記後台不得混同 L0 World 身份審批。2026-11-28 起，World 帳戶按 §14 由管理員審批；旅團空間 roster／角色按 §16。
 
@@ -80,17 +82,9 @@
 
 ---
 
-## 7. 原始開戶方案（2026-11-26；中央身份部分已被 §14–17 覆蓋）
+## 7. 原始開戶方案（→ 已搬 [01a-HISTORY](01a-HISTORY.md) H1）
 
-> **歷史記錄，勿當最新規格實作。** 本節原先主張中央身份零自助註冊、完全不收 Email；2026-11-28 已改為成員提交 SCOUT ID＋姓名供核對、成人提交 Email＋姓名＋密碼申請，兩者均待管理員批准後才可登入。§7 提及區／旅自管小帳戶亦屬歷史方案；最新資料庫與身份規則以 §14–18、§21 為準。
-
-**你**：中央平台帳戶由 ADMIN 開；你其後補充，區／旅系統沿用自管模式：你提供前端及上層大帳戶，旅團自行管理下層帳戶。
-**舊解讀（保留作歷史）**：`PLAT-02` 中央身份帳戶零自助註冊；`CEN-01`／`TRP-01` 的小帳戶由各自系統管理者建立／維護。
-**影響**：
-- 中央身份 `members` 唔需要 `email`；由你在 L0 ADMIN 開戶及通知。
-- `CEN-01`／`TRP-01` 本地帳戶不由 L0 ADMIN 管理，帳戶生命週期由區／旅自理；前端只接其後端認證結果。
-- 本地帳戶密碼／首次登入流程由各自系統負責人定，規格未實查前唔假設一致。
-**跟進**：開戶通知模板（WhatsApp 版）要寫一份，放 `v2/ops/`（我可以起草）。
+> **已搬去 [01a-HISTORY](01a-HISTORY.md) H1（2026-12-04）——歷史記錄，勿當現行規格。**
 
 ---
 
@@ -125,7 +119,7 @@
 | 用戶 | 一個 icon、一條連結 | 4 個 icon |
 | 你現在情況 | **你反正要重做 → 合併最抵** | 要維護 4 套同名 code |
 
-**我建議合併以下 5 族（21 個 repo → 5 個 App）**：
+**我建議合併以下 5 族（20–21 個 repo → 5 個 App）**：
 
 | 族 | 現時 | 合併後 | 慳 |
 |---|---|:--:|:--:|
@@ -133,7 +127,8 @@
 | BOOK | `CUBSBOOK`／`SCOUTBOOK`／`VSBOOK`／`ROVERBOOK` | `book`（4 config） | −3 |
 | BADGE／進度 | 4 個 | `branch-badge`（4 config；BADGE 即進度） | −3 |
 | 集會 | 4–5 個 | `meeting`（5 config） | −3~4 |
-| **合計** | **17–18** | **4** | **−13~14** |
+| 旅系統 | `troop-portal`／`troop_portal`／`troop-attendance` | `TRP-01`（含點名） | −2 |
+| **合計** | **20–21** | **5** | **−15~16** |
 
 **唔建議合併**：圖鑑（`AvianDex`／`birddex3`／`skw-birdex2` 可以合 1，但屬低優先）、相片工具（`photo-edit`／`Photo-Prep`／`Icon-Maker` 用途唔同，保持 3 個）。
 
@@ -189,7 +184,7 @@
 | 4 | 通告公開（兩層方案） | 2026-11-26 | 通告要登入才能用 |
 | 5 | 中央身份 owner 2 部機例外 | 2026-11-26 | 中央 World 帳戶一律沿用單活躍 session；舊文所述 CEN-01／TRP-01 local account 例外已由 §15–16 的 World 身份／旅團 roster 模式取代 |
 | 6 | GEMINI 做入口 | 2026-11-26 | Canvas 類分享即漏 |
-| 7 | 68 個 App 合成一個 monolith | 2026-11-26 | 見 [docs/63](../docs/63-system-blueprint-six-parts.md) §6 |
+| 7 | 約 70 個 App 合成一個 monolith | 2026-11-26 | 見 [docs/63](../docs/63-system-blueprint-six-parts.md) §6 |
 | 8 | 逐個 App 推出 2.0 | 2026-11-26 | 一次過全部上架 |
 | 9 | 3D 世界／可走動 3D 元宇宙做 World 介面 | 2026-12-04 | 用戶定案改用 2D 像素風遊戲大廳、點擊進入（§24） |
 
@@ -201,7 +196,7 @@
 | 2 | 支部資料跨支部共享要由提供方開放指定資料，再由接收方接受 | 預設隔離；雙方同意、按資料類別／接收支部授權，後端每次驗證；旅系統另按職務進入各支部 |
 | 3 | 集會 5 個合併成 1 個 App | `TOOL-060` 一個 App、5 個 config |
 | 4 | 「進度追蹤」即 BADGE | 四個支部 BADGE 併入 `TRP-05`；唔設獨立 `TRP-03`；`gh` 只有 portal 年資記錄 |
-| 5 | 2026-11-26 原始方向：區／旅維護後端及小帳戶，不套中央 1 機限制 | **歷史方向，獨立後端部分由 §21 覆蓋**：CEN-01／TRP-01 使用共用 World Supabase，區／旅按授權管理所屬資料域；user identity 統一 Scout World；旅團另驗 space active＋roster；不設 local login／多裝置例外 |
+| 5 | 2026-11-26 原始方向：區／旅維護後端及小帳戶，不套中央 1 機限制 | **已搬 [01a-HISTORY](01a-HISTORY.md) H2（歷史）**；現行以 §21 為準：共用 World Supabase、統一 World identity、旅團 space＋roster，不設 local login／多裝置例外 |
 
 ---
 
@@ -249,7 +244,7 @@
 - 登入 World 的社交能力（發文／私訊／公告留言）與個人 Scout Book、資格明細、進度紀錄分開授權。
 - 公共貼文／留言可以在 World 社交區按規則互相閱讀；私人紀錄不因同在 World 或同一旅團而自動公開。
 - World 社交／角色場景的頭像／角色旁顯示角色名稱與正式基本身份標籤；點開個人卡才可讀取本人另行公開的額外欄位（§18）。
-- 私訊／公告留言最低需要封鎖、舉報、管理員處理及防垃圾訊息設計；未成年使用者的聯絡和保護規則需另行定案。
+- 私訊／公告留言最低需要封鎖、舉報、管理員處理及防垃圾訊息設計；未成年使用者的聯絡和保護規則需另行定案。**（B7 補充，2026-12-04）未定案前：未成年帳戶私訊預設關閉；成人 ↔ 未成年一對一私訊禁止**（參考童軍保護兒童政策「唔單獨相處」原則）；列為 M8 上線阻塞項。
 
 ---
 
@@ -283,18 +278,18 @@
 ## 20. App 前端快速編輯、獨立 ADMIN 與共用互動功能
 
 **用戶澄清：這是兩種不同系統，不可混成一個後台**
-1. **每個 App 內的低調前端編輯入口**：放在 copyright 附近，像 Gemini 一樣讓 owner 不用改 Git 就能改少量前端文字／排版設定；使用用戶指定的短 PIN（部署時由 owner 設在 Vercel environment）。它只改預先列出的 public content/layout fields，不改程式碼，也不處理帳戶、回報、投稿審核、讚好／收藏者姓名、role／scope 或 secrets。
+1. **每個 App 內的低調前端編輯入口**：放在 copyright 附近，像 Gemini 一樣讓 owner 不用改 Git 就能改少量前端文字／排版設定；使用用戶指定的短 PIN（**統一由 PLAT-01 Store 後端驗證**，PIN 設在 Store 嘅 server-side Vercel environment——A6 拍板；純靜態 App 唔使自己驗 PIN）。它只改預先列出的 public content/layout fields，不改程式碼，也不處理帳戶、回報、投稿審核、讚好／收藏者姓名、role／scope 或 secrets。
 2. **獨立 `admin` 管理 App／repo（PLAT-03）**：專門管理帳戶、單位權限、回報、投稿審核、互動姓名、政策與 audit；不列一般 App Store、不向普通用戶提供。使用個人 World 管理帳戶＋明確 scopes，不使用前端編輯 PIN。
 
 **安全／復原界線**
-- 前端編輯 PIN 是避免日常改小內容要碰 Git 的低摩擦入口，不可稱為真正管理員認證；不能因入口低調就視為已保護。PIN 只在 server-side Vercel environment 驗證，不寫入 Git、前端 bundle 或 query string；限制嘗試、限制可改欄位、記錄時間／App／變更版本並提供回滾。
+- 前端編輯 PIN 是避免日常改小內容要碰 Git 的低摩擦入口，不可稱為真正管理員認證；不能因入口低調就視為已保護。PIN 只喺 **PLAT-01 Store 後端** server-side 驗證（Vercel environment），唔寫入 Git、前端 bundle 或 query string；限制嘗試、限制可改欄位、記錄時間／App／變更版本並提供回滾。
 - 可改欄位採白名單與純文字／安全結構化資料；不可貼入任意 HTML／JavaScript、任意 CSS 或未檢查外部 URL。後台管理 App 的 URL 即使不在 Store，仍須用 World SSO＋owner／App／unit scopes 驗證。
 - Vercel redeploy/reset 只回復程式部署，不會自動回復存在 DB 的內容 override、回報、投稿或互動資料；須有獨立版本紀錄／備份／回滾。
 - 完整 ADMIN（申請審批、回報／投稿、查看核對姓名及角色名稱、互動資料、帳戶／roster 管理）只用個人 World 帳戶＋明確 scopes；不要求 Email OTP／Magic Link。
 
 **共用功能方向**
 - 每個 App 使用同一套頁底／操作選單元件；至少有回報／意見、加入主畫面（瀏覽器支援時）、讚好／收藏入口。作品／網站／教材投稿集中在 Scout World 投稿中心；各 App 可提供前往中心的連結，不在每個 App 重複放不同投稿表單。
-- 投稿先進待審，不直接公開；管理員可審核、退回、下架及留 audit。Like/favorite 事件記錄 account、target、時間；普通用戶看不到收藏者名單。具 `engagement:read` 的管理者可同時看帳戶核對姓名與角色名稱，並須有 audit；用戶須清楚知道收藏者身份可被獲授權管理員查看。
+- 投稿先進待審，不直接公開；管理員可審核、退回、下架及留 audit。Like/favorite 事件記錄 account、target、時間；普通用戶看不到收藏者名單；**管理後台預設只睇匯總數字**，查看核對姓名／角色名稱須 `engagement:read`＋寫明用途＋audit（B8）；用戶須清楚知道收藏者身份可被獲授權管理員查看。
 - 正式姓名、SCOUT ID 只供授權後台身份核對；活動報表不公開給普通用戶，嚴格按 scope 限制。
 
 **上線前仍要定**：投稿審核者／附件限制及保留期；Like/favorite 的告知文字與資料保留期；管理員首次安全開通／帳戶復原流程。
