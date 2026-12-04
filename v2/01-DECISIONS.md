@@ -377,4 +377,4 @@
 - 介面細則只寫 [06-WORLD-UI](06-WORLD-UI.md) §4／§8（本節只記決定）。
 **跟進**：M1 做 iframe 票 flow spike（同 Presence spike 一並）；`scenes` 表建議加 `open_mode`（panel／scene／external）欄，M1 開工時定。
 
-**補充（同日）**：「獨立 APP STORE App」概念消失（道具店＝場景，PLAT-01 變遊戲殼基礎設施）；ADMIN 整合入遊戲做 **GM 面板**（隱藏入口）；圖書館都可面板式內置（**先內置介面、後遷資料**，兩步走）；只要守住面板輕量守則（即開即載、關閉即放、手機同時 1 個——[06-WORLD-UI](06-WORLD-UI.md) §4）就唔會卡，Supabase 可以全面應用。
+**補充（同日）**：「獨立 APP STORE App」概念消失（道具店＝場景，PLAT-01 變遊戲殼基礎設施）；**ADMIN＝REPO ADMIN（`scout-admin`，原本做登記＋回報）**整合入遊戲——成員側登記＋回報做遊戲內面板／共用元件，管理側審批／審核＝GM 面板（隱藏）；圖書館都可面板式內置（**先內置介面、後遷資料**，兩步走）；只要守住面板輕量守則（即開即載、關閉即放、手機同時 1 個——[06-WORLD-UI](06-WORLD-UI.md) §4）就唔會卡，Supabase 可以全面應用。

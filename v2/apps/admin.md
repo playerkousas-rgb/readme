@@ -7,7 +7,7 @@ layer: L0
 category: 平台
 status: planned
 version: v2.0.0
-repo: admin（獨立管理 App repo；實際部署契約待核實）
+repo: scout-admin（REPO ADMIN；用戶 2026-12-04 指明：原本做登記＋回報；scout-admin-blue.vercel.app）
 url: （admin repo 的內部管理部署；不列一般 App Store，正式 URL 待核實）
 gate: hard
 auth_required: true
@@ -26,7 +26,7 @@ configs: []
 ---
 
 ## 1. 一句目的
-你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。
+你唔開 Supabase dashboard 都管到 Scout World：審批 SCOUT ID 登記與成人 Email＋密碼申請、管理帳戶與旅團角色、登記／停用旅團空間、暫停全域 App、睇審計。批准登入與授予旅團 leader role 是兩個獨立決定。**本 App 由舊 REPO `scout-admin`（原本做登記＋回報）重建**：成員側嘅登記＋回報整合入遊戲（面板／共用元件），管理側審批／審核係 GM 面板（[01-DECISIONS](../01-DECISIONS.md) §25）。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
@@ -139,6 +139,7 @@ configs: []
 - WhatsApp／Email 是否發送批准結果或開通通知、由系統自動發或管理員人工聯絡，仍待定；不能把登入密碼寄到 URL／log。
 - roster 管理由 owner 還是各旅團授權管理者執行，及 space 登記審核流程仍待定。
 - 未做跨單位報表（你未要求）。
+- 舊 repo 登記＋回報嘅業務流程細節未盤點（開工前補）；同 `CEN-03` 編號嘅關係（同一來源 repo：PLAT-03 吸收定 CEN-03 保留業務登記）**待用戶拍板**。
 
 ## 14. 變更紀錄
 | 日期 | 版號 | 改乜 |
@@ -146,3 +147,4 @@ configs: []
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「後台／審計／最小權限」點寫） |
 | 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂審批流程／roster／最小權限措辭 |
 | 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：審計保留改「待定」（A8）、互動預設匯總（B8）、旅級審批人 delegation（B6） |
+| 2026-12-04 | 規劃 v1.3 | 用戶指明 ADMIN＝REPO ADMIN `scout-admin`（原本做登記＋回報）；成員側登記＋回報整合入遊戲、管理側＝GM 面板；同 CEN-03 關係待拍板 |

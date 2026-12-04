@@ -87,7 +87,7 @@
 |:--:|---|---|:--:|---|
 | `PLAT-01` | APP STORE 殼（唯一入口／目錄／搜尋／我的最愛／自訂版面） | `website` | 重建 | 一次上架＋用戶自訂 |
 | `PLAT-02` | 中央身份核心（開戶、登入、票、1 部機；只管 central apps） | — | **新增** | 寄生 `PLAT-01` 的 `/login`、`/api/ticket` |
-| `PLAT-03` | ADMIN（World 審批、所有 App 共用後台、回報／投稿審核、互動分析、政策與審計） | `admin` repo（部署契約待核實） | **重建／整合** | 獨立、不列 Store 的管理 App；用個人 World SSO／scopes，與各 App 的 copyright 快速編輯器完全分開 |
+| `PLAT-03` | ADMIN（World 審批、所有 App 共用後台、回報／投稿審核、互動分析、政策與審計） | `scout-admin`（REPO ADMIN；**用戶 2026-12-04 指明**：原本做登記＋回報） | **重建／整合** | 獨立、不列 Store 的管理 App；用個人 World SSO／scopes，與各 App 的 copyright 快速編輯器完全分開 |
 | `PLAT-04` | 通告中心（要登入）＋ Push | `scout-circulars` | 重建 | 訂閱要綁 `account_id`；通知 link 指 APP STORE（`?app=circulars&next=…`） |
 
 ### L1 中央生態（5 個系統；子模組唔另立門戶）
@@ -164,7 +164,7 @@
 | `ceremony` | TOOL-065 | 典禮流程 | 仲要嗎？ |
 | `makemovie` | TOOL-076 | 影片製作 | 仲要嗎？ |
 | `scoutapp` | CEN-06 | 徽章內容平台 | 併入 `CEN-05` 定獨立？ |
-| `scout-admin` | CEN-03 | 管理系統 | 管啲乜？同上「ADMIN」有咩分別？ |
+| `scout-admin` | CEN-03 | 管理系統（登記＋回報） | **2026-12-04 答**：「ADMIN」就係指呢個 repo（REPO ADMIN，原本做登記＋回報）；功能整合入遊戲。同 `PLAT-03` **同一來源 repo**——2.0 拆一個 App（PLAT-03 吸收）定兩個（CEN-03 保留業務登記）**待用戶拍板** |
 | `BadgeHouse` | CEN-05 | 專章秘書 | 係咪就係「專章秘書系統」？ |
 | `course`／`CERT` | CEN-04/04a | 訓練班＋證書 | 證書併入訓練班 OK？ |
 | `answer` | INFRA-04 | ？ | 做乜？ |
