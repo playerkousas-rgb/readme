@@ -26,7 +26,7 @@ configs: []
 ---
 
 ## 1. 一句目的
-Scout World／APP STORE 是全系統**唯一入口與 App 目錄**：任何已批准的 World 帳戶都可開啟所有已上架 App，**不需逐 App Store 登記**；可自訂擺位／分類／隱藏。APP STORE 發票，子 App 驗票；App 內功能權限由所屬後端另外檢查。
+Scout World 係全系統**唯一入口**：登入後身處遊戲大廳（Town Square，見 [06-WORLD-UI](../06-WORLD-UI.md)）；場景＝建物卡，「道具店」＝APP STORE 目錄，可自訂擺位／分類／隱藏。任何已批准的 World 帳戶都可開啟所有已上架 App，**不需逐 App Store 登記**；APP STORE 發票，子 App 驗票；App 內功能權限由所屬後端另外檢查。
 
 ## 2. 用戶同場景
 | 用戶 | 幾時用 | 用幾耐 | 成功係點 |
@@ -51,6 +51,7 @@ Scout World／APP STORE 是全系統**唯一入口與 App 目錄**：任何已�
 | 10 | World 角色名牌／個人資料卡 | M | active 帳戶互見角色名稱＋正式基本角色；額外白名單欄位只按本人 opt-in 顯示 |
 | 11 | 全 App 共用操作列 | M | 回報／意見、加入主畫面、讚好／收藏；投稿連往 `/contribute` 中心 |
 | 12 | 前端快速編輯 | M | copyright 入口後以 PIN 改白名單內的短文案／版面 fields（PIN 統一由本 Store 後端驗證——A6），不改程式碼；不得讀寫帳戶、回報、投稿、互動姓名、管理權限或任意 HTML／JS |
+| 13 | 遊戲大廳 Town Square（場景大廳） | M | 建物卡點擊即入（[06-WORLD-UI](../06-WORLD-UI.md) §2）；圖片載入唔到自動轉文字模式目錄 |
 
 ## 4. 權限
 | Scope | 邊個有 | 影響 |
@@ -157,3 +158,4 @@ Scout World／APP STORE 是全系統**唯一入口與 App 目錄**：任何已�
 | 2026-11-26 | 規劃 v1 | 初稿（示範 spec，示範「L0＋硬閘＋新表」點寫） |
 | 2026-11-28 | 規劃 v1.1 | 按 01-DECISIONS §14–18 修訂身份／通行／名牌／快速編輯範圍 |
 | 2026-12-04 | 規劃 v1.2 | 按檢討報告修正：深層連結統一 `?app=<slug>`、票改 `#t=`、部署定案 A5（唔做 subpath）、PIN 統一 Store 後端驗證（A6）、`user_app_prefs` 主鍵 `account_id` |
+| 2026-12-04 | 規劃 v1.3 | 世界介面定案接入：Store 殼＝遊戲大廳（Town Square），道具店＝目錄場景（06-WORLD-UI）；加場景大廳功能行 |

@@ -215,6 +215,8 @@ configs: [cubs, scout, vs, rs]     # 小童軍冇 BOOK（見 00-OVERVIEW §3）
 | 點名 | `attendance:<branch>:write` | 點名 |
 | 通告 | `notice:read`／`notice:write` | 睇／發通告 |
 | 工具 | `tool:<slug>:read`／`tool:<slug>:write` | 個別工具 |
+| 區系統 | `district:read`／`district:write` | 區資料域讀寫（限區方授權；CEN-01） |
+| 旅系統 | `troop:read`／`troop:write` | 旅資料域讀寫（限旅方授權；TRP-01） |
 
 > 新 scope 一定要先入呢張表（同 `03-CATALOG` 登記），然後才可以用。
 

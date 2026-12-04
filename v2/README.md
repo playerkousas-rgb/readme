@@ -19,6 +19,8 @@
 - [`01-DECISIONS.md`](01-DECISIONS.md)：初始定案＋2026-11-28 修訂＋2026-12-04 修訂（§24 世界介面）；舊決策由最新明確修訂覆蓋；歷史決策喺 [`01a-HISTORY.md`](01a-HISTORY.md)。
 - [`04-BUILD-ORDER.md`](04-BUILD-ORDER.md)：M0–M8 施工順序、每步驗收、上架 runbook。
 - [`06-WORLD-UI.md`](06-WORLD-UI.md)：**世界介面定案**（像素遊戲大廳、場景↔建物對照、場景註冊契約、遊戲化邊界）；做 `PLAT-01`／任何場景前必讀。
+- [`07-DATA-CONTRACT.md`](07-DATA-CONTRACT.md)：**共用資料契約**（雙 project、資料域／RLS、遷移／備份、跨 App API 契約、`CEN-01`／`TRP-01` 高層邊界）。
+- [`08-INTEGRATION-UX.md`](08-INTEGRATION-UX.md)：**接駁其他系統／工具**（三種接入模式、統一用戶旅程、方便用戶八原則）。
 - [`05-ROLE-AUDIT.md`](05-ROLE-AUDIT.md)：按用戶、程序員、遊戲策劃、美術、童軍治理等視角做的作者側多角色預審；**不是正式金魚審**。
 - [`../docs/readme-2.0-inventory.csv`](../docs/readme-2.0-inventory.csv)：91 個 repo 逐個對照（可篩）。
 
@@ -42,19 +44,20 @@
 
 ---
 
-## 3. 已寫嘅 App 規劃書（示範）
+## 3. 已寫嘅 App 規劃書
 
 | 檔案 | 編號 | 示範咩 |
 |---|---|---|
-| [`apps/store.md`](apps/store.md) | PLAT-01 | L0 殼＋硬閘＋目錄／自訂版面＋新表 |
+| [`apps/store.md`](apps/store.md) | PLAT-01 | L0 殼（遊戲大廳）＋硬閘＋目錄／自訂版面＋新表 |
 | [`apps/identity.md`](apps/identity.md) | PLAT-02 | 高敏感度、後端判角色、1 部機、票、v1.1 遷移 |
 | [`apps/admin.md`](apps/admin.md) | PLAT-03 | 後台／審計／最小權限／「未通知」隊列 |
+| [`apps/circulars.md`](apps/circulars.md) | PLAT-04 | L0 第四件：要登入、`account_id` 訂閱、`?app=circulars&next=`、SG10-a |
 | [`apps/book.md`](apps/book.md) | TRP-04 | **合併族示範**：4 repo → 1 App、`config` 差異、schema 對照 |
-| `apps/district.md`（待寫） | CEN-01 | World identity＋共用 World Supabase 的區方資料域；先核實 API 契約 |
-| `apps/troop.md`（待寫） | TRP-01 | World identity＋旅團 space／roster；先核實功能設定契約 |
+| [`apps/district.md`](apps/district.md) | CEN-01 | 高層邊界初稿：World identity＋區資料域＋`CEN-01a` 併入；未核實項列明 |
+| [`apps/troop.md`](apps/troop.md) | TRP-01 | 高層邊界初稿：space／roster 二層、點名併入、跨支部授權；未核實項列明 |
 | [`apps/_template.md`](apps/_template.md) | — | 空白模板（結構唔准改） |
 
-> 其餘 App **未有 spec**。`CEN-01`／`TRP-01` 要先記錄資料 backend/API／role 契約及 World identity 接入方式，再補 spec；其他按 [`04-BUILD-ORDER`](04-BUILD-ORDER.md) 逐個補，唔准邊做邊想。
+> 其餘 App **未有 spec**，按 [`04-BUILD-ORDER`](04-BUILD-ORDER.md) 開工前逐個用模板補，唔准邊做邊想；新 scope 先入 [`02-APP-SPEC`](02-APP-SPEC.md) §4。
 
 ---
 

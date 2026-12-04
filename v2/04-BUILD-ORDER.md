@@ -42,8 +42,8 @@
 - [x] 91 repo 對照 CSV
 - [x] 本輪補充確認：admin 層級、跨支部資料授權、集會合併、BADGE＝進度、World 帳戶全 App 通行＋旅團 space roster gate（`01-DECISIONS` §14–17）
 - [x] `PLAT-01`／`PLAT-02`／`PLAT-03`／`TRP-04` 示範 spec（`v2/apps/`）
-- [ ] 只盤點 `CEN-01`／`TRP-01` 現有身份、資料責任及 API 接合的高層邊界，供共用契約使用；個別功能與 schema 在各自開工前才補 spec。
-- [ ] 定稿 World Supabase 雙 project 的用途、schema/RLS/migration/備份原則與設定步驟；**實際建立 account/project 延至 M1 基礎建置**。production 供所有 2.0 Apps（圖書館除外），testing 用於整合／驗收且只用合成／去識別化資料；圖書館短期留原 account。
+- [x] 只盤點 `CEN-01`／`TRP-01` 現有身份、資料責任及 API 接合的高層邊界，供共用契約使用（已寫入 [07-DATA-CONTRACT](07-DATA-CONTRACT.md) §7＋[`apps/district.md`](apps/district.md)／[`apps/troop.md`](apps/troop.md) 初稿）；個別功能與 schema 在各自開工前才補。
+- [x] 定稿 World Supabase 雙 project 的用途、schema/RLS/migration/備份原則與設定步驟（已寫入 [07-DATA-CONTRACT](07-DATA-CONTRACT.md)）；**實際建立 account/project 延至 M1 基礎建置**。production 供所有 2.0 Apps（圖書館除外），testing 用於整合／驗收且只用合成／去識別化資料；圖書館短期留原 account。
 
 **驗收**
 - 每個準備開工嘅 App 都要由 `03-CATALOG` 查到編號 → 由 `v2/apps/` 搵到 spec → spec 填齊 14 節；`CEN-01`／`TRP-01` 未核實資料 API／role 契約及 World identity 接入方案前唔可開工。
