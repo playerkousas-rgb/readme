@@ -9,8 +9,15 @@
 
 ## 0. 貼之前你要決定嘅三件事
 
-1. **順序**：`troop-attendance`（含未成年人出席資料）→ `scoutbadge` → `vsbadge` → `roverbadge` → `cubsbadge`（已完成，PR #38）→ `troop-portal` ×2 → `scout-district-portal`。
-2. **`ecSigLogin` 是否加入白名單**（影響 BADGE 系）：建議加（授權來自 HMAC sig，唔係 session）。唔加就要接受「上游換票經 proxy 會 401」。
+> ⚠️ **2026-12-05 修訂（第三輪）**：本檔的順序已過時，最新工作次序與可直接貼的兩份通知稿見
+> **[69-badge-system-notice.md](69-badge-system-notice.md)**（BADGE 四兄弟）與
+> **[70-district-portal-notice.md](70-district-portal-notice.md)**（區系統，第一優先）。
+> 本檔保留作歷史記錄與逐系統行號索引。
+
+1. **順序（已修訂）**：`scout-district-portal`（區層，第一優先）→ `scoutbadge` → `vsbadge` → `roverbadge` → `cubsbadge` 跟進。
+   `troop-attendance`／`troop-portal` ×2 **已決定 DELETE**，只做臨時封堵或直接下線，不要投入正式修復；
+   `scout-admin` 屬個人收件箱，低優先。
+2. **`ecSigLogin` 是否加入白名單**（**只影響 cubsbadge**，其餘三個 repo 冇呢個 action）：建議加（授權來自 HMAC sig，唔係 session）。唔加就要接受「上游換票經 proxy 會 401」。
 3. **Portal 假 token 是否放寬**：**一律唔放寬**。已記錄為「另開任務」（`from=portal` 跳轉會失效，屬預期）。
 
 ---
