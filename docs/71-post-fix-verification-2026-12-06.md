@@ -246,3 +246,40 @@ import('./test/mock-gas.mjs').then(async (m) => {
 | 3 | `scoutbadge` | `handleLoad` 對一般成員按自己 ID 過濾 `members／progress／otherBadges／pendingRequests` | 🟠 |
 | 4 | 四本 BOOK | `docs/68` §2.1（前端自報 `ymis`）＋§3 六條重測 | 🟠 |
 | 5 | 全部 | `troop-attendance`／`troop-portal`×2：確認已下線或已封（**唔修**） | — |
+
+---
+
+## 6. 覆蓋範圍聲明（重要）
+
+### 6.1 本文 §5「仲要做嘅清單」嘅真實含義
+
+§5 嗰張表**只覆蓋「入口層」**（`doGet`／`doPost` 憑證閘、proxy 白名單）。它**唔係**「全部剩餘事項」。
+
+未審嘅層：**每個 action 內部的授權判斷**（`getRoleLevel(...)<N` 寫得對唔對、handler 有無收窄可見範圍、sig 路徑有無閘）。docs/66 §0 已寫明當時只讀入口，但 §5 冇標明同樣邊界 —— 所以 §5 讀落會令人以為已清。**這是本文的缺陷，2026-12-06 補記。**
+
+### 6.2 補掃該層之後的結果（2026-12-06）
+
+程式碼由 `docs/66` 至 `docs/71` 期間**冇變化**；變化的是掃描深度。
+
+**兩個 bug（不是十二個）：**
+
+| bug | 形態 | 分佈 | 修法 |
+|---|---|---|---|
+| `getPendingRequests` 角色閘寫成 `getRoleLevel(user.role)<0` | `member` = 0，`<0` 恆假 → **永遠放行**；且三個 repo 的 `handleGetPendingRequests()` **無參數**，無從過濾 | scoutbadge `:1977`、cubsbadge `:1077`、roverbadge `:1557`（vsbadge 已正確） | 簽名收 `onlyScoutId`；token 路徑與 sig 路徑都要傳入 `canTickUser_ ? null : scoutId` |
+| `handleLoad` 冇「成員可見範圍」過濾 | 前端有 UI 限制，後端照回全部 | cubsbadge `:1867`、vsbadge `:1659` | 抄 scoutbadge `memberVisibilityPolicy_` / `isSquadLeaderUser_` / `membersForUser_` |
+
+其餘係文件級備註（`api/health.js` 依賴 `TROOP_<id>_APIKEY`、`renderLoginReleaseNotice` 只是轉發），**不是漏洞**。
+
+### 6.3 已實測（本地 harness，零真實請求）
+
+```
+cubsbadge   成員甲 getPendingRequests → success=true  筆數=1 ["乙"]   （含證據欄）
+cubsbadge   成員甲 load             → progress 鍵 ['0000000001','0000000002']  （見到乙）
+scoutbadge  成員甲 getPendingRequests → success=true  筆數=1 ["乙"]
+roverbadge  handleGetPendingRequests 無參數，角色閘對 member 恆假
+vsbadge     已正確（canReadTroopPrivate_ ? null : ymis），只需補測試鎖住
+```
+
+### 6.4 承諾
+
+日後每一份清單都要在標題寫明**掃到哪一層**，例如「入口層」「action 內部層」「資料欄位層」。唔再用無限定語的「仲要做嘅清單」。
