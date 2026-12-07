@@ -31,7 +31,6 @@
 | 檔 | 管乜 |
 |---|---|
 | [根 README](../README.md) | 唯一入口、五大鐵律一句版、導覽表 |
-| [**`v2/` README 2.0 規格包**](../v2/README.md) | 2.0 八層、13 條定案、App 規劃書模板、分類目錄、施工順序（1.0 根 README 凍結中） |
 | [AGENTS.md](../AGENTS.md) | Agent 級別／施工邊界／開工順序 |
 | [PLAYBOOK.md](../PLAYBOOK.md) | 核心規範總綱、規則 ID 總表、P1 ＋ D1（設計地圖） |
 | [ARCHITECTURE.md 起手範本](../templates/repo-starter/ARCHITECTURE.md) | D1：新 App 實作前由設計者直接畫；後續 Agent 先讀、架構變更要更新 |
@@ -59,7 +58,6 @@
 | [47-readme-discipline.md](47-readme-discipline.md) | **README 寫作紀律（五條原則）**：每句都要有檢查或誠實限制兜住——「檢查全綠≠用得」「已修要有 commit＋實測」「未做要老實列」「體積版號係紀律」「唔好寫理論上應該 work」；來源案例 morse-beacon-app v5.1.0→v5.2.0（2026-11-12 定案） |
 | [50-app-store-whitelist-and-shutdown.md](50-app-store-whitelist-and-shutdown.md) | **SG1–SG19 關站與準入白名單入口**：**§0.1 官方五個入口註冊表**（1. APP STORE／2. 圖書館／3. 成員系統／4. 區管理系統；程式碼 `PORTAL_REGISTRY`／`portalIds`）、`iframe` 機制與禁區五類、`BOOK` 本機儲存與主畫面 PWA（Android 共用／iOS 分家）、INTAKE Q8、`store_gate_v1.0.js`、Pause vs 軟關站；四個 repo pinned commit 實查（2026-11-15 定案） |
 | [51-whitelist-rollout-list.md](51-whitelist-rollout-list.md) | **白名單上線清單（全 repo 掃描）**：69 個有網址 repo 分 A／B／C／D 四組＋建議執行次序；掃描限制如實列明（入口檔 grep、需各 App AGENT 覆核） |
-| [64-readme-2.0-plan.md](64-readme-2.0-plan.md)＋[readme-2.0-inventory.csv](readme-2.0-inventory.csv) | **README 2.0 早期規劃＋App inventory**（八層分類、91 repo 對照，分類推測有信心標記）；現行身份／通行定案請看 [`v2/`](../v2/README.md)：SCOUT ID／成人 Email 申請待管理員批准、有效 World 帳戶可開所有 App、旅團空間需啟用＋成員在 roster。 |
 | [66-proxy-anonymous-audit-2026-12-05.md](66-proxy-anonymous-audit-2026-12-05.md)＋[67-system-notice-templates.md](67-system-notice-templates.md) | **1.0 全倉「proxy 代注入 key」匿名讀取審計（2026-12-05）**：93 repo 全樹掃描，確認受影響＝**cubsbadge（已修）／scoutbadge／vsbadge／roverbadge／troop-attendance**，另有 troop-portal×2（需確認）＋scout-district-portal（公開清單回吐領袖聯絡）；vs_portal／member-portal／scout-admin／各 BOOK 已核實有閘。三種漏洞形態 A/B/C、逐條 `檔案:行號` 證據、修復準則、逐系統「貼上即用」通知稿＋驗收 curl |
 | [72-cubsbadge-exec-url-and-anonymous-write.md](72-cubsbadge-exec-url-and-anonymous-write.md) | **cubsbadge 補充（2026-12-06）**：(A) 誠實答「`/exec` 網址點會外流」——repo 同 76 個 commit 都乾淨，但 URL 屬 capability URL，曾經有權限／有截圖的人都有；`/api/register` 更會把全體旅團 URL 集中寫入 Scout Admin 一張表；(B) 實測發現**更嚴重**：匿名 `doPost action=save` 可偽造／刪除任何人的已核實進度與獎章、200 次連續成功（無 rate limit）。含 fail-closed 修法、10 條測試、以及**換部署 URL** 的即刻止血建議 |
 | [71-post-fix-verification-2026-12-06.md](71-post-fix-verification-2026-12-06.md) | **修復後獨立複驗（2026-12-06）**：五個 repo 最新 HEAD 用其自家 harness 重跑＋獨立 probe。結論：區系統／vsbadge／roverbadge **✅ 通過**；scoutbadge 🟠 匿名已封但成員 load 仍見全旅進度；**cubsbadge 🔴 `doGet?action=load` 零憑證仍回全旅**（proxy 已修，GAS 入口 fail-open 未修）＋匿名 `diagnose` 回 spreadsheetId／URL。含貼得落嘅修法與 5 分鐘自行複驗指令 |
@@ -67,9 +65,9 @@
 | [69-badge-system-notice.md](69-badge-system-notice.md) | **BADGE 四兄弟「貼上即用」通知稿（2026-12-05 修訂版）**：scoutbadge／vsbadge／roverbadge／cubsbadge 跟進；三條統一決定（白名單制、「憑證」含 sig 與家長 sig、不為 Portal 假 token 放寬）、逐條 `檔案:行號`、13 條測試含反向驗證；`troop-attendance`／`troop-portal` 標明 **會 DELETE、只做臨時封堵** |
 | [70-district-portal-notice.md](70-district-portal-notice.md) | **區系統（scout-district-portal）通知稿，第一優先**：13 個公開 GET 逐個判證（唯一 PII 漏洞＝`listActivityNotices_` 原樣回吐 `leaderName/Phone/Email/note`）、`/api/proxy` 缺 action 白名單（照 member-portal 補）、`listVenues` 公開 `scienerLockId`、8 條測試＋4 條驗收 curl；明確寫出「唔可以照抄 BADGE 那套」 |
 | [65-cubsbadge-proxy-whitelist-fix.md](65-cubsbadge-proxy-whitelist-fix.md) | **`/api/proxy` 公開 action 白名單（2026-12-05 資安修復，as-built）**：核實 `cubsbadge` 匿名 `action=load` 代注入 server key 導致資料外洩（根因＝黑名單漏項）；改白名單制、8＋6 條迴歸測試（含反向驗證）、2 個舊 test 需同步改寫、`ecSigLogin` 待決策、Portal 假 token 另案；實作片段 `api/proxy.js`＋`test/proxy-whitelist.test.mjs` |
-| [63-system-blueprint-six-parts.md](63-system-blueprint-six-parts.md) | **系統統合早期藍圖**（2026-11-26）；其入口／身份假設部分已由 `v2/00`、`v2/01 §14–17` 更新。保留作架構演進記錄；現行 Scout World 通行與旅團空間規則以 v2 規格包為準。 |
+| [63-system-blueprint-six-parts.md](63-system-blueprint-six-parts.md) | **系統統合早期藍圖**（2026-11-26，⚠️ 部分過時）：入口／身份假設已被 2.0 取代，而 2.0 規格包已撤銷刪除。只作架構演進記錄 |
 | [62-one-control-plane-for-all-apps.md](62-one-control-plane-for-all-apps.md) | **一次統管所有 App**（2026-11-26 設計，**未實作**）：四層槓桿（邊緣 Deployment Protection／Cloudflare Access → 遠端閘門載入器 → APP STORE `apps` 表控制台 → docs/61 登記層）；**核心＝政策由 68 個 repo 搬去一份中央設定**（`apps.access_mode`＋`/api/gate-config`），App 只掛兩行、改政策零部署；預設 fail-soft（主站死唔會令 68 個 App 死）；載入器範本 `templates/vercel/gate_remote_v1.0.js`；局部編號 CP1–CP8 唔入 PLAYBOOK |
-| [61-registration-gate-and-single-session.md](61-registration-gate-and-single-session.md) | **身份閘門技術舊稿**：舊有「完全不用 Email／只由 Owner 開戶」已過時；帳戶申請、管理員批准、全 App 通行和旅團 roster 規則以 [`v2/00`](../v2/00-OVERVIEW.md) §6、[`v2/01`](../v2/01-DECISIONS.md) §14–17 為準。本文只保留 session／簽票／RLS 研究素材；SQL v1.1 不可直接照抄。 |
+| [61-registration-gate-and-single-session.md](61-registration-gate-and-single-session.md) | **身份閘門技術舊稿（⚠️ 已過時）**：2.0 帳戶／全 App 通行規劃已撤銷，規格包（`v2/`）已刪除。只作歷史記錄 |
 | [60-future-apps-support-button.md](60-future-apps-support-button.md) | **所有將來 App 都要有「讚好／收藏」掣（SG18，2026-11-21 定案）**：SG18 標準實作＋必做條，參考航空圖鑑 v0.37.0（`web/index.html` + `web/app.js` + `web/styles.css`）；方便 APP STORE 統計 clicks／stars／hearts |
 | [52-fresh-eyes-review.md](52-fresh-eyes-review.md) | **金魚審（零上文審查）**：審你份文件嘅人唔可以係寫嗰個人——**改寫先行**（先用自己的話寫返文件主張，改寫錯就係 finding）＋只捉專案特有未定義名詞＋最多重審 1 次；借 `google/elephant-goldfish-model` 方法（Apache-2.0，**冇 clone 冇安裝**）；本倉冇 subagent → 金魚＝**開新對話**，同一個對話自己審自己**唔算** |
 | [53-self-audit-2026-11-19.md](53-self-audit-2026-11-19.md) | **自我審查報告（2026-11-19）**：用 [52](52-fresh-eyes-review.md) 方法審自己個倉，搵到 6 個漏洞（1 CRITICAL：SG7-a／SG11-b 叫簽票 vs SG12「唔需要」）＋逐項已修；**明寫係同一對話做、唔算金魚審** |

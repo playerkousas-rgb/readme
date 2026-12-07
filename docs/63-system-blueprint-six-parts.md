@@ -8,7 +8,7 @@
 > ⑤ 問：**PORTAL 系統能否做到「我在內有 account 就可以使用 APP STORE」？**
 > ⑥ 問：**1 個 App 全功能方便啲，定係好似現在咁分散方便啲？**」
 > **狀態：藍圖＋分析，未實作、未改任何 App。** 呢份**刻意唔寫入根 README**（用戶要求：等整個系統定案後才改 README）。
-> **2026-11-28 access/identity 修訂**：本文的入口、開戶和旅團帳戶段落屬舊分析；目前以 [`v2/00-OVERVIEW`](../v2/00-OVERVIEW.md) §6 和 [`v2/01-DECISIONS`](../v2/01-DECISIONS.md) §14–17 為準（SCOUT ID／成人 Email 申請待批、World 帳戶通行所有 App、旅團空間雙條件）。身份技術舊稿見 [docs/61](61-registration-gate-and-single-session.md)，中央 App 政策見 [docs/62](62-one-control-plane-for-all-apps.md)，既有入口白名單規則見 [docs/50](50-app-store-whitelist-and-shutdown.md)。
+> **⚠️ 已過時（2026-12-06）**：本文的入口、開戶和旅團帳戶段落屬舊分析；其後續的 2.0 規格包（`v2/`）已撤銷並刪除。本文只作架構演進記錄，**不要當作現行設計**。
 
 ---
 
